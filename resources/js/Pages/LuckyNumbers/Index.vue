@@ -319,10 +319,15 @@ const getCardColor = (index) => {
                                         <span>VIP</span>
                                     </span>
                                 </div>
-                                <div class="text-xl font-bold text-gray-900">{{ n.source?.name }}</div>
+                                <Link
+                                    :href="route('sources.show', n.source_id)"
+                                    class="text-xl font-bold text-gray-900 hover:text-red-600 hover:underline transition block"
+                                >
+                                    {{ n.source?.name }}
+                                </Link>
                                 <p
-                                    v-if="n.source?.description"
-                                    class="mt-1 text-xs text-gray-700 bg-white/60 rounded-lg px-2.5 py-1.5 border border-white/80 line-clamp-2"
+                                    v-if="n.is_currently_promoted && n.source?.description"
+                                    class="mt-1 text-xs text-gray-800 bg-white/80 rounded-lg px-2.5 py-1.5 border border-yellow-300 font-medium line-clamp-2"
                                     :title="n.source.description"
                                 >
                                     {{ n.source.description }}
@@ -384,6 +389,26 @@ const getCardColor = (index) => {
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
                                 </svg>
                                 <span>สมัคร VIP เพื่อเปิดดูเลข 2 ตัว / 3 ตัว</span>
+                            </Link>
+                        </div>
+
+                        <!-- ปุ่มดูโปรไฟล์สำนัก & สถิติเลขย้อนหลัง (& วัตถุมงคลสำหรับสำนักแนะนำ) -->
+                        <div class="mb-4">
+                            <Link
+                                :href="route('sources.show', n.source_id)"
+                                :class="[
+                                    'w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl font-extrabold text-xs transition-all shadow-xs',
+                                    n.is_currently_promoted
+                                        ? 'bg-gray-900 hover:bg-gray-800 text-yellow-300 border border-yellow-400'
+                                        : 'bg-white/90 hover:bg-white text-gray-800 border border-gray-300',
+                                ]"
+                            >
+                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                                </svg>
+                                <span>
+                                    {{ n.is_currently_promoted ? 'ดูโปรไฟล์สำนัก • วัตถุมงคล • สถิติย้อนหลัง →' : 'ดูประวัติเลขย้อนหลังของสำนักนี้ →' }}
+                                </span>
                             </Link>
                         </div>
 

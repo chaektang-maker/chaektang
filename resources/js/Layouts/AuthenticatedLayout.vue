@@ -166,6 +166,9 @@ const showingNavigationDropdown = ref(false);
                                             <DropdownLink :href="route('backoffice.users.index')">
                                                 🛡️ ทีมงานหลังบ้าน (Staff/Admin)
                                             </DropdownLink>
+                                            <DropdownLink :href="route('backoffice.system.index')">
+                                                ⚙️ เครื่องมือระบบ (Cache / Migrate / Build)
+                                            </DropdownLink>
                                         </template>
                                     </Dropdown>
                                 </div>
@@ -386,6 +389,13 @@ const showingNavigationDropdown = ref(false);
                             :active="route().current('backoffice.users.*') || route().current('backoffice.permissions.*')"
                         >
                             ทีมงาน
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            v-if="$page.props.auth.user?.is_admin"
+                            :href="route('backoffice.system.index')"
+                            :active="route().current('backoffice.system.*')"
+                        >
+                            ⚙️ เครื่องมือระบบ (Cache/Migrate/Build)
                         </ResponsiveNavLink>
                         <ResponsiveNavLink
                             v-if="$page.props.auth.user?.is_admin"

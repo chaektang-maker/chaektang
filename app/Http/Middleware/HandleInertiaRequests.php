@@ -63,6 +63,8 @@ class HandleInertiaRequests extends Middleware
         }
 
         $activeCustomerSub = null;
+        $lastExpiredSub = null;
+        $hasPendingVipRequest = false;
         $vipDaysLeft = 0;
         if ($customer) {
             $activeCustomerSub = $customer->subscriptions()
@@ -72,7 +74,16 @@ class HandleInertiaRequests extends Middleware
                 ->first();
             if ($activeCustomerSub && $activeCustomerSub->ends_at) {
                 $vipDaysLeft = (int) max(1, ceil(now()->diffInHours($activeCustomerSub->ends_at, false) / 24));
+            } else {
+                $lastExpiredSub = $customer->subscriptions()
+                    ->where('ends_at', '<=', now())
+                    ->orderByDesc('ends_at')
+                    ->first();
             }
+
+            $hasPendingVipRequest = $customer->vipRequests()
+                ->where('status', 'pending')
+                ->exists();
         }
 
         return [
@@ -103,6 +114,9 @@ class HandleInertiaRequests extends Middleware
                     'is_vip' => (bool) $activeCustomerSub,
                     'vip_ends_at' => $activeCustomerSub?->ends_at?->toIso8601String(),
                     'vip_days_left' => $vipDaysLeft,
+                    'is_vip_expired' => !$activeCustomerSub && $lastExpiredSub !== null,
+                    'vip_expired_at' => $lastExpiredSub?->ends_at?->toIso8601String(),
+                    'has_pending_vip_request' => $hasPendingVipRequest,
                 ] : null,
             ],
             'contactInfo' => config('services.contact'),

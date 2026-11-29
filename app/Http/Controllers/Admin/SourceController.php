@@ -111,7 +111,7 @@ class SourceController extends Controller
             ->update([
                 'name' => $source->name,
                 'slug' => 'source-' . $source->id,
-                'is_active' => $source->status === 'active',
+                'is_active' => $source->status === 'active' && $source->isCurrentlyPromoted(),
             ]);
 
         return redirect()->route('backoffice.sources.index')->with('success', 'บันทึกสำเร็จ');
@@ -136,10 +136,10 @@ class SourceController extends Controller
         $newStatus = $source->status === 'active' ? 'suspended' : 'active';
         $source->update(['status' => $newStatus]);
 
-        // ซิงค์สถานะร้านค้า Platform ของสำนักนี้ให้เปิด/ซ่อนตามสำนักทันที
+        // ซิงค์สถานะร้านค้า Platform ของสำนักนี้ให้เปิดแสดงเฉพาะเมื่อสำนัก active และเป็นสำนักโปรโมท
         \App\Models\Platform::where('slug', 'source-' . $source->id)
             ->orWhere('name', $source->name)
-            ->update(['is_active' => $newStatus === 'active']);
+            ->update(['is_active' => $newStatus === 'active' && $source->isCurrentlyPromoted()]);
 
         $msg = $newStatus === 'active'
             ? "เปิดแสดงสำนัก \"{$source->name}\" บนหน้าเว็บเรียบร้อยแล้ว"

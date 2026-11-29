@@ -36,6 +36,7 @@ Route::get('/storage/{path}', function (string $path) {
 })->where('path', '.*')->withoutMiddleware(['web'])->name('storage.local');
 
 Route::get('/lucky-numbers', [LuckyNumbersController::class, 'index'])->name('lucky-numbers.index');
+Route::get('/sources/{source}', [\App\Http\Controllers\Public\SourceProfileController::class, 'show'])->name('sources.show');
 Route::get('/advertise', fn () => Inertia::render('Public/Advertise'))->name('advertise.index');
 Route::get('/accuracy', [AccuracyController::class, 'index'])->name('accuracy.index');
 Route::get('/statistics', [StatisticsController::class, 'index'])->name('statistics.index');
@@ -179,6 +180,10 @@ Route::middleware('auth:web')->group(function () {
             Route::post('customers/{customer}/revoke-vip', [\App\Http\Controllers\Backoffice\CustomerAdminController::class, 'revokeVip'])->name('customers.revoke-vip');
             Route::post('customers/{customer}/reset-link', [\App\Http\Controllers\Backoffice\CustomerAdminController::class, 'generateResetLink'])->name('customers.reset-link');
             Route::post('customers/{customer}/reset-password', [\App\Http\Controllers\Backoffice\CustomerAdminController::class, 'resetPassword'])->name('customers.reset-password');
+
+            // เครื่องมือจัดการระบบ & บำรุงรักษา (Clear Cache, Migrate, NPM Build)
+            Route::get('system', [\App\Http\Controllers\Backoffice\SystemMaintenanceController::class, 'index'])->name('system.index');
+            Route::post('system/run', [\App\Http\Controllers\Backoffice\SystemMaintenanceController::class, 'runAction'])->name('system.run');
         });
     });
 });

@@ -347,7 +347,12 @@ const formatNumber = (num) => {
                                     <span>สำนักแนะนำ</span>
                                 </span>
                             </div>
-                            <h3 class="text-xl font-bold text-gray-900">{{ item.source?.name }}</h3>
+                            <Link
+                                :href="route('sources.show', item.source?.id)"
+                                class="text-xl font-bold text-gray-900 hover:text-red-600 hover:underline transition block"
+                            >
+                                {{ item.source?.name }}
+                            </Link>
                             <p
                                 v-if="item.source?.description"
                                 class="mt-1 text-xs text-gray-700 bg-white/70 rounded-lg px-2.5 py-1.5 border border-yellow-200 line-clamp-2"
@@ -384,6 +389,15 @@ const formatNumber = (num) => {
                                 {{ fmtRunning(item.running_numbers) }}
                             </div>
                         </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-yellow-200/80">
+                        <Link
+                            :href="route('sources.show', item.source?.id)"
+                            class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-gray-900 hover:bg-gray-800 text-yellow-300 font-extrabold text-xs transition shadow-xs"
+                        >
+                            <span>ดูโปรไฟล์สำนัก • วัตถุมงคล • สถิติย้อนหลัง →</span>
+                        </Link>
                     </div>
                 </div>
             </div>

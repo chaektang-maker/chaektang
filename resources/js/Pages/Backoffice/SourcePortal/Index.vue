@@ -263,7 +263,7 @@ const deleteProduct = (p) => {
                             </p>
                         </div>
 
-                        <div class="flex items-center gap-3 shrink-0">
+                        <div class="flex flex-wrap items-center gap-3 shrink-0">
                             <div class="px-5 py-3 rounded-2xl bg-white/15 backdrop-blur-xs border border-white/25 text-center">
                                 <div class="text-xs text-red-100">ยอดผู้เข้าชมสำนักของคุณ</div>
                                 <div class="text-2xl font-black text-yellow-300">
@@ -271,11 +271,11 @@ const deleteProduct = (p) => {
                                 </div>
                             </div>
                             <a
-                                :href="route('lucky-numbers.index')"
+                                :href="route('sources.show', source.id)"
                                 target="_blank"
                                 class="px-4 py-3 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-gray-950 font-extrabold text-xs sm:text-sm shadow transition"
                             >
-                                ดูหน้าเว็บจริง ↗
+                                ดูหน้าโปรไฟล์สำนักของคุณ ↗
                             </a>
                         </div>
                     </div>
@@ -305,15 +305,33 @@ const deleteProduct = (p) => {
                                         />
                                     </div>
                                     <div>
-                                        <label class="block text-xs font-bold text-gray-700 mb-1">
-                                            คำโปรย / ชื่อเพจ / Line ID ติดต่อสำนัก
-                                        </label>
+                                        <div class="flex items-center justify-between gap-2 mb-1">
+                                            <label class="block text-xs font-bold text-gray-700">
+                                                คำโปรย / ชื่อเพจ / Line ID ติดต่อสำนัก
+                                            </label>
+                                            <span
+                                                v-if="source.is_currently_promoted"
+                                                class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold"
+                                            >
+                                                ✓ แสดงบนการ์ด & หน้าโปรไฟล์แล้ว
+                                            </span>
+                                            <span
+                                                v-else
+                                                class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-extrabold"
+                                            >
+                                                🔒 แสดงเมื่อเปิดแพ็กเกจสำนักแนะนำ
+                                            </span>
+                                        </div>
                                         <textarea
                                             v-model="profileForm.description"
                                             rows="2"
                                             placeholder="เช่น เข้ากลุ่มแนวทางฟรี แอด Line: @myline หรือเพจ: อาจารย์ดังพารวย"
                                             class="w-full rounded-xl border-gray-300 text-sm text-gray-900 focus:border-red-500 focus:ring-red-500"
                                         ></textarea>
+                                        <p v-if="!source.is_currently_promoted" class="mt-1.5 text-[11px] text-amber-800 bg-amber-50 p-2 rounded-lg border border-amber-200 leading-relaxed">
+                                            💡 คุณสามารถกรอกบันทึกช่องทางติดต่อไว้ก่อนได้ และเมื่ออัปเกรดเป็น <strong>"สำนักแนะนำกรอบทอง"</strong> ข้อความ Line ID / เพจนี้จะแสดงเด่นบนการ์ดและหน้าโปรไฟล์สำนักทันที
+                                            <Link :href="route('advertise.index')" class="text-red-600 font-extrabold underline ms-1">ดูแพ็กเกจโปรโมท →</Link>
+                                        </p>
                                     </div>
                                     <button
                                         type="submit"
@@ -424,16 +442,17 @@ const deleteProduct = (p) => {
                                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-gray-100">
                                     <div>
                                         <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-extrabold mb-1">
-                                            แสดงผลอัตโนมัติใน 3 หน้าหลัก (หน้าแรก • เบอร์มงคล • ทำนายฝัน)
+                                            แสดงผลใน 4 จุดหลัก (หน้าโปรไฟล์สำนัก • หน้าแรก • เบอร์มงคล • ทำนายฝัน)
                                         </span>
                                         <h3 class="text-lg font-extrabold text-gray-900">
-                                            3. สินค้าสายมู & วัตถุมงคลของสำนัก ({{ products.length }} รายการ)
+                                            3. ตู้โชว์สินค้าสายมู & วัตถุมงคลของสำนัก ({{ products.length }} รายการ)
                                         </h3>
                                         <p class="text-xs text-gray-500 mt-0.5">
-                                            อัปโหลดรูปสินค้าและใส่ลิงก์สั่งซื้อ (เช่น ลิงก์ LINE สำนัก, เพจ, Shopee, TikTok) เมื่อกดบันทึกจะขึ้นโชว์หน้าเว็บทันที
+                                            สิทธิพิเศษสำหรับสำนักแนะนำ (Sponsored): ลงรูปวัตถุมงคลพร้อมลิงก์สั่งซื้อขึ้นแสดงในหน้าโปรไฟล์สำนักและหน้าหลักของเว็บ
                                         </p>
                                     </div>
                                     <button
+                                        v-if="source.is_currently_promoted || isAdmin"
                                         type="button"
                                         @click="openCreateProduct"
                                         class="shrink-0 px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-500 hover:to-yellow-600 text-gray-950 font-extrabold text-xs sm:text-sm shadow transition"
@@ -442,7 +461,58 @@ const deleteProduct = (p) => {
                                     </button>
                                 </div>
 
-                                <div v-if="products.length === 0" class="py-12 text-center space-y-3 bg-amber-50/40 rounded-2xl border border-dashed border-amber-300">
+                                <!-- กรณีเป็นสำนักทั่วไป (ยังไม่ได้สมัครแพ็กเกจสำนักแนะนำ) และไม่ใช่แอดมิน: แสดงการ์ดล็อกสิทธิ์ชวนอัปเกรด -->
+                                <div
+                                    v-if="!source.is_currently_promoted && !isAdmin"
+                                    class="p-6 sm:p-8 rounded-2xl bg-gradient-to-br from-gray-900 via-red-950 to-amber-950 text-white border-2 border-yellow-400 shadow-lg space-y-5"
+                                >
+                                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-yellow-400 text-gray-950 text-xs font-extrabold">
+                                        <span>🔒 สิทธิพิเศษเฉพาะสำนักแนะนำ (Official Partner)</span>
+                                    </div>
+                                    <div class="space-y-2">
+                                        <h4 class="text-xl font-extrabold text-white">
+                                            ปลดล็อกตู้โชว์วัตถุมงคล + ปักหมุดสำนักกรอบทอง + โชว์ Line ID ดึงคนเข้ากลุ่ม!
+                                        </h4>
+                                        <p class="text-xs sm:text-sm text-gray-200 leading-relaxed">
+                                            เพียงอัปเกรดเป็น <strong>"สำนักแนะนำ" (เริ่มต้นเพียง 490 บาท/งวด)</strong> สำนักของคุณจะได้รับสิทธิพิเศษครบชุดทันที:
+                                        </p>
+                                    </div>
+                                    <ul class="space-y-2 text-xs sm:text-sm text-amber-100 font-medium">
+                                        <li class="flex items-start gap-2">
+                                            <span class="text-yellow-400 font-bold">✓</span>
+                                            <span><strong>ปักหมุดแถวบนสุด</strong> ในหน้ารวมเลขเด็ด และขึ้นโชว์ในโซนพิเศษบน <strong>หน้าแรกของเว็บ</strong></span>
+                                        </li>
+                                        <li class="flex items-start gap-2">
+                                            <span class="text-yellow-400 font-bold">✓</span>
+                                            <span><strong>เปิดโชว์เลขเด็ด 2 ตัว / 3 ตัว ครบ 100%</strong> ให้ผู้เข้าชมทุกคนเห็นฟรีโดยไม่ถูกล็อก VIP</span>
+                                        </li>
+                                        <li class="flex items-start gap-2">
+                                            <span class="text-yellow-400 font-bold">✓</span>
+                                            <span><strong>เปิดแสดงช่องทางติดต่อ Line ID / ชื่อเพจ</strong> ของคุณทั้งบนการ์ดและในหน้าโปรไฟล์สำนัก</span>
+                                        </li>
+                                        <li class="flex items-start gap-2">
+                                            <span class="text-yellow-400 font-bold">✓</span>
+                                            <span><strong>เปิดตู้โชว์ขายวัตถุมงคล / เครื่องรางของสำนักคุณ</strong> แสดงในหน้าโปรไฟล์สำนัก, หน้าแรก, หน้าเบอร์มงคล และหน้าทำนายฝัน</span>
+                                        </li>
+                                    </ul>
+                                    <div class="pt-2 flex flex-wrap items-center gap-3">
+                                        <Link
+                                            :href="route('advertise.index')"
+                                            class="px-6 py-3 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-gray-950 font-extrabold text-xs sm:text-sm shadow-lg transition"
+                                        >
+                                            ดูแพ็กเกจ & ติดต่อเปิดสิทธิ์สำนักแนะนำ →
+                                        </Link>
+                                        <a
+                                            :href="route('sources.show', source.id)"
+                                            target="_blank"
+                                            class="px-4 py-3 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm border border-white/30 transition"
+                                        >
+                                            ดูหน้าโปรไฟล์สำนักของคุณตอนนี้ ↗
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <div v-else-if="products.length === 0" class="py-12 text-center space-y-3 bg-amber-50/40 rounded-2xl border border-dashed border-amber-300">
                                     <div class="text-sm font-bold text-gray-700">
                                         ยังไม่มีสินค้าสายมูของสำนักคุณบนหน้าเว็บ
                                     </div>

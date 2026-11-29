@@ -23,10 +23,20 @@ class VipRequestController extends Controller
         VipRequest::ensureColumnsExist();
 
         $customer = $request->user('customer');
+        $requestedPackage = $request->string('pkg')->toString();
+
+        if (in_array($requestedPackage, ['draw_15d', 'monthly_30d', 'quarterly_90d'], true)) {
+            $request->session()->put('selected_vip_package', $requestedPackage);
+        }
+
+        $selectedPackageId = $requestedPackage ?: $request->session()->get('selected_vip_package', '');
 
         if (! $customer) {
-            // จำหน้า /request-vip ไว้เพื่อให้หลังล็อกอินหรือสมัครสมาชิกเสร็จ เด้งกลับมาหน้านี้ทันที
-            $request->session()->put('url.intended', route('vip-request.create'));
+            // จำหน้า /request-vip (พร้อมแพ็กเกจที่เลือก) ไว้เพื่อให้หลังล็อกอินหรือสมัครสมาชิกเสร็จ เด้งกลับมาหน้านี้ทันที
+            $intendedUrl = $selectedPackageId
+                ? route('vip-request.create', ['pkg' => $selectedPackageId])
+                : route('vip-request.create');
+            $request->session()->put('url.intended', $intendedUrl);
         }
 
         $activeSubscription = $customer?->subscriptions()
@@ -34,6 +44,14 @@ class VipRequestController extends Controller
             ->where('ends_at', '>', now())
             ->orderByDesc('ends_at')
             ->first();
+
+        $expiredSubscription = null;
+        if ($customer && !$activeSubscription) {
+            $expiredSubscription = $customer->subscriptions()
+                ->where('ends_at', '<=', now())
+                ->orderByDesc('ends_at')
+                ->first();
+        }
 
         $recentRequests = $customer?->vipRequests()
             ->orderByDesc('created_at')
@@ -57,10 +75,15 @@ class VipRequestController extends Controller
             'canLogin' => Route::has('login'),
             'canRegister' => Route::has('register'),
             'isLoggedIn' => (bool) $customer,
+            'initialPackageId' => $selectedPackageId,
             'paymentConfig' => config('services.vip_payment'),
             'activeSubscription' => $activeSubscription ? [
                 'plan' => $activeSubscription->plan,
                 'ends_at' => $activeSubscription->ends_at?->toIso8601String(),
+            ] : null,
+            'expiredSubscription' => $expiredSubscription ? [
+                'plan' => $expiredSubscription->plan,
+                'ends_at' => $expiredSubscription->ends_at?->toIso8601String(),
             ] : null,
             'recentRequests' => $recentRequests,
         ]);

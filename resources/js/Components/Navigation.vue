@@ -148,12 +148,17 @@ defineProps({
                             <Link
                                 v-if="!page.props.auth.customer.is_vip"
                                 :href="route('vip-request.create')"
-                                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-amber-400 to-yellow-500 text-gray-900 hover:from-amber-500 hover:to-yellow-600 transition-all font-extrabold text-xs xl:text-sm shadow-sm"
+                                :class="[
+                                    'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg transition-all font-extrabold text-xs xl:text-sm shadow-sm',
+                                    page.props.auth.customer.is_vip_expired
+                                        ? 'bg-red-600 text-white hover:bg-red-700 ring-2 ring-amber-300'
+                                        : 'bg-gradient-to-r from-amber-400 to-yellow-500 text-gray-900 hover:from-amber-500 hover:to-yellow-600',
+                                ]"
                             >
-                                <svg class="w-4 h-4 text-gray-900 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">
                                     <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z" />
                                 </svg>
-                                <span>สมัคร VIP</span>
+                                <span>{{ page.props.auth.customer.is_vip_expired ? 'ต่ออายุ VIP' : 'สมัคร VIP' }}</span>
                             </Link>
                             <Link
                                 v-else
@@ -298,7 +303,7 @@ defineProps({
                         :href="route('vip-request.create')"
                         class="block w-full text-center px-4 py-2.5 rounded-lg bg-gradient-to-r from-amber-400 to-yellow-500 text-gray-900 font-extrabold text-sm shadow-sm"
                     >
-                        สมัคร VIP เพื่อเปิดดูเลขล็อก
+                        {{ page.props.auth.customer.is_vip_expired ? 'VIP หมดอายุแล้ว • กดต่ออายุ VIP ทันที' : 'สมัคร VIP เพื่อเปิดดูเลขล็อก' }}
                     </Link>
                     <Link
                         v-else-if="page.props.auth.customer.vip_days_left <= 3"

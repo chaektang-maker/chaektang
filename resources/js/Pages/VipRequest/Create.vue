@@ -1,6 +1,6 @@
 <script setup>
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
@@ -11,8 +11,10 @@ const props = defineProps({
     canLogin: { type: Boolean, default: false },
     canRegister: { type: Boolean, default: false },
     isLoggedIn: { type: Boolean, default: false },
+    initialPackageId: { type: String, default: '' },
     paymentConfig: { type: Object, default: () => ({}) },
     activeSubscription: { type: Object, default: null },
+    expiredSubscription: { type: Object, default: null },
     recentRequests: { type: Array, default: () => [] },
 });
 
@@ -22,7 +24,33 @@ const packages = props.paymentConfig?.packages || [
     { id: 'quarterly_90d', name: 'แพ็กเกจ 3 เดือน', days: 90, price: 450, badge: 'ประหยัด 25%', popular: false, description: 'ครอบคลุม 6 งวดเต็ม เฉลี่ยงวดละ 75 บาท นาน 90 วัน' },
 ];
 
-const defaultPkg = packages.find((p) => p.popular) || packages[0];
+const VIP_PKG_STORAGE_KEY = 'chaektang_selected_vip_pkg';
+
+const resolveInitialPackage = () => {
+    if (props.initialPackageId) {
+        const found = packages.find((p) => p.id === props.initialPackageId);
+        if (found) return found;
+    }
+    if (typeof window !== 'undefined') {
+        const urlPkg = new URLSearchParams(window.location.search).get('pkg');
+        if (urlPkg) {
+            const foundUrl = packages.find((p) => p.id === urlPkg);
+            if (foundUrl) return foundUrl;
+        }
+        try {
+            const storedId = window.sessionStorage.getItem(VIP_PKG_STORAGE_KEY);
+            if (storedId) {
+                const foundStored = packages.find((p) => p.id === storedId);
+                if (foundStored) return foundStored;
+            }
+        } catch {
+            // ignore storage error
+        }
+    }
+    return packages.find((p) => p.popular) || packages[0];
+};
+
+const defaultPkg = resolveInitialPackage();
 const selectedPackageId = ref(defaultPkg?.id || '');
 const selectedPackage = computed(() => packages.find((p) => p.id === selectedPackageId.value) || defaultPkg);
 const copied = ref(false);
@@ -43,8 +71,21 @@ const form = useForm({
     submit_mode: 'new',
 });
 
+const persistSelectedPackage = (pkgId) => {
+    if (typeof window === 'undefined' || !pkgId) return;
+    try {
+        window.sessionStorage.setItem(VIP_PKG_STORAGE_KEY, pkgId);
+        const url = new URL(window.location.href);
+        url.searchParams.set('pkg', pkgId);
+        window.history.replaceState({}, '', url.toString());
+    } catch {
+        // ignore
+    }
+};
+
 const selectPackage = (pkg) => {
     selectedPackageId.value = pkg.id;
+    persistSelectedPackage(pkg.id);
     if (pendingActionMode.value === 'append' && pendingRequest.value) {
         const paid = Number(pendingRequest.value.amount || 0);
         const diff = Math.max(0, Number(pkg.price) - paid);
@@ -58,6 +99,15 @@ const selectPackage = (pkg) => {
         form.note = `สมัคร ${pkg.name} (${pkg.days} วัน)`;
     }
 };
+
+onMounted(() => {
+    const initialPkg = resolveInitialPackage();
+    if (initialPkg && initialPkg.id !== selectedPackageId.value) {
+        selectPackage(initialPkg);
+    } else if (initialPkg) {
+        persistSelectedPackage(initialPkg.id);
+    }
+});
 
 const openAppendSlipMode = () => {
     pendingActionMode.value = 'append';
@@ -262,7 +312,12 @@ const submit = () => {
                         <div v-if="activeSubscription" class="bg-white/15 backdrop-blur rounded-xl p-4 border border-white/30 text-sm shrink-0">
                             <div class="font-bold text-yellow-300">สถานะปัจจุบัน: สมาชิก VIP</div>
                             <div class="text-white/90 mt-1">หมดอายุ: {{ formatThaiDate(activeSubscription.ends_at) }}</div>
-                            <div class="text-xs text-red-100 mt-1">(ส่งสลิปเพื่อต่ออายุเพิ่มวันได้ทันที)</div>
+                            <div class="text-xs text-red-100 mt-1">(ส่งสลิปเพื่อต่ออายุบวกวันเพิ่มจากวันหมดอายุเดิมได้ทันที)</div>
+                        </div>
+                        <div v-else-if="expiredSubscription" class="bg-amber-950/60 backdrop-blur rounded-xl p-4 border-2 border-yellow-400 text-sm shrink-0">
+                            <div class="font-extrabold text-yellow-300">สิทธิ์ VIP เดิมของคุณหมดอายุแล้ว</div>
+                            <div class="text-white/90 text-xs mt-1">หมดอายุเมื่อ: {{ formatThaiDate(expiredSubscription.ends_at) }}</div>
+                            <div class="text-xs text-yellow-200 mt-1 font-semibold">เลือกแพ็กเกจด้านล่างเพื่อต่ออายุ VIP ได้ทันทีครับ</div>
                         </div>
                     </div>
 

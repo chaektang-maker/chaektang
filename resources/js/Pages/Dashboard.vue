@@ -68,6 +68,13 @@ const formatDateTime = (iso) => {
                     <Link href="/" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 text-sm font-medium shadow-sm">
                         🌐 ไปหน้าเว็บไซต์หลัก
                     </Link>
+                    <Link
+                        v-if="$page.props.auth.user?.is_admin"
+                        :href="route('backoffice.system.index')"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 text-sm font-bold shadow-sm"
+                    >
+                        ⚙️ เครื่องมือระบบ (Cache / Migrate / Build)
+                    </Link>
                     <PrimaryButton
                         v-if="$page.props.auth.user?.is_admin || $page.props.auth.user?.can_access?.results || $page.props.auth.user?.can_access?.lottoDetails"
                         type="button"

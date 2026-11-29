@@ -26,9 +26,10 @@ const sourcePackages = [
         features: [
             'ปักหมุดแถวบนสุดในหน้า "รวมเลขเด็ด" ตลอด 1 งวด',
             'แสดงในโซนพิเศษ "สำนักแนะนำ" บนหน้าแรกของเว็บ',
-            'ตกแต่งกรอบทอง + ป้ายรับรอง สำนักแนะนำ',
+            'ตกแต่งกรอบทอง + ป้ายรับรอง สำนักแนะนำอย่างเป็นทางการ',
             'เปิดโชว์เลข 2 ตัว / 3 ตัว / เลขวิ่ง ให้ผู้ชมเห็นฟรี 100%',
-            'ใส่คำโปรย ชื่อเพจ หรือ Line ID ใต้ชื่อสำนักบนการ์ดได้',
+            'เปิดแสดงคำโปรย ชื่อเพจ หรือ Line ID ทั้งบนการ์ดและหน้าโปรไฟล์สำนัก',
+            'ปลดล็อก "มินิไซต์โปรไฟล์สำนัก + ตู้โชว์ขายวัตถุมงคลของสำนักคุณ"',
         ],
     },
     {
@@ -42,9 +43,10 @@ const sourcePackages = [
         features: [
             'ปักหมุดแถวบนสุดในหน้า "รวมเลขเด็ด" ตลอด 2 งวดติด',
             'แสดงในโซนพิเศษ "สำนักแนะนำ" บนหน้าแรกของเว็บ',
-            'ตกแต่งกรอบทอง + ป้ายรับรอง สำนักแนะนำ',
+            'ตกแต่งกรอบทอง + ป้ายรับรอง สำนักแนะนำอย่างเป็นทางการ',
             'เปิดโชว์เลข 2 ตัว / 3 ตัว / เลขวิ่ง ให้ผู้ชมเห็นฟรี 100%',
-            'ใส่คำโปรย ชื่อเพจ หรือ Line ID ใต้ชื่อสำนักบนการ์ดได้',
+            'เปิดแสดงคำโปรย ชื่อเพจ หรือ Line ID ทั้งบนการ์ดและหน้าโปรไฟล์สำนัก',
+            'ปลดล็อก "มินิไซต์โปรไฟล์สำนัก + ตู้โชว์ขายวัตถุมงคล (แสดง 4 หน้าหลัก)"',
             'แถมฟรี: บันทึกสถิติความแม่นยำขึ้นตารางจัดอันดับสำนักดัง',
         ],
     },
@@ -59,9 +61,10 @@ const sourcePackages = [
         features: [
             'ปักหมุดแถวบนสุดในหน้า "รวมเลขเด็ด" ยาวต่อเนื่อง 6 งวด',
             'แสดงในโซนพิเศษ "สำนักแนะนำ" บนหน้าแรกของเว็บทุกงวด',
-            'ตกแต่งกรอบทอง + ป้ายรับรอง สำนักแนะนำ',
+            'ตกแต่งกรอบทอง + ป้ายรับรอง สำนักแนะนำอย่างเป็นทางการ',
             'เปิดโชว์เลข 2 ตัว / 3 ตัว / เลขวิ่ง ให้ผู้ชมเห็นฟรี 100%',
-            'ใส่คำโปรย ชื่อเพจ หรือ Line ID ใต้ชื่อสำนักบนการ์ดได้',
+            'เปิดแสดงคำโปรย ชื่อเพจ หรือ Line ID ทั้งบนการ์ดและหน้าโปรไฟล์สำนัก',
+            'ปลดล็อก "มินิไซต์โปรไฟล์สำนัก + ตู้โชว์ขายวัตถุมงคลไม่จำกัดรายการ"',
             'แถมฟรี: บทความรีวิวสำนักลงหน้าบทความ SEO ของเว็บ 1 บทความ',
         ],
     },
@@ -272,6 +275,11 @@ const specialPlacements = [
                                         <div class="text-sm font-bold text-red-600">8, 9</div>
                                     </div>
                                 </div>
+                                <div class="mt-3 pt-2.5 border-t border-yellow-300/80">
+                                    <div class="w-full py-2 px-3 rounded-xl bg-gray-900 text-yellow-300 font-extrabold text-xs text-center border border-yellow-400">
+                                        ดูโปรไฟล์สำนัก • วัตถุมงคล • สถิติย้อนหลัง →
+                                    </div>
+                                </div>
                             </div>
                             <ul class="mt-4 space-y-2 text-sm text-gray-800 font-medium">
                                 <li class="flex items-center gap-2 text-emerald-700">
@@ -281,9 +289,129 @@ const specialPlacements = [
                                     <span class="font-bold">✓</span> เปิดเลข 2 ตัว / 3 ตัว ให้คนเข้าเว็บทุกคนเห็นครบ 100%
                                 </li>
                                 <li class="flex items-center gap-2 text-emerald-700">
-                                    <span class="font-bold">✓</span> มีกล่องข้อความโปรโมทเพจ / Line ID ใต้ชื่อสำนักชัดเจน
+                                    <span class="font-bold">✓</span> โชว์ชื่อเพจ / Line ID บนการ์ด + ปุ่มกดเข้า "มินิไซต์โปรไฟล์สำนัก"
                                 </li>
                             </ul>
+                        </div>
+                    </div>
+
+                    <!-- ไฮไลท์ใหม่: ตัวอย่างหน้ามินิไซต์โปรไฟล์สำนัก & ตู้โชว์วัตถุมงคลส่วนตัว (สำหรับเอาไปเสนองานเจ้าสำนัก) -->
+                    <div class="mt-14 max-w-5xl mx-auto rounded-3xl bg-gradient-to-br from-gray-900 via-red-950 to-amber-950 text-white p-6 sm:p-10 border-4 border-yellow-400 shadow-2xl space-y-8">
+                        <div class="text-center max-w-3xl mx-auto space-y-2">
+                            <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-yellow-400 text-gray-950 text-xs font-extrabold">
+                                <span>สิทธิพิเศษใหม่ล่าสุดสำหรับสำนักแนะนำ (Official Partner)</span>
+                            </span>
+                            <h3 class="text-2xl sm:text-3xl font-extrabold text-white">
+                                ได้มากกว่าแค่การ์ดเลขเด็ด! รับฟรี "หน้ามินิไซต์โปรไฟล์สำนัก & ตู้โชว์วัตถุมงคลส่วนตัว"
+                            </h3>
+                            <p class="text-xs sm:text-sm text-amber-100 leading-relaxed">
+                                เมื่อคอหวยคลิกที่ชื่อสำนักหรือปุ่มบนการ์ดของอาจารย์ ระบบจะพาเข้าสู่หน้าโปรไฟล์专属ของสำนักคุณโดยเฉพาะ รวมทั้งช่องทางแอด LINE, ตู้โชว์ให้เช่าบูชาวัตถุมงคล และตารางผลงานความแม่นย้อนหลังไว้ในหน้าเดียว!
+                            </p>
+                        </div>
+
+                        <!-- ภาพจำลองหน้ามินิไซต์โปรไฟล์สำนัก -->
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                            <!-- ฝั่งซ้าย: จำลองหน้าโปรไฟล์ + ตู้โชว์สินค้า -->
+                            <div class="lg:col-span-7 bg-white text-gray-900 rounded-2xl p-5 sm:p-6 shadow-xl border-2 border-yellow-300 space-y-4">
+                                <div class="flex items-center justify-between gap-2 pb-3 border-b border-gray-100">
+                                    <div>
+                                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-yellow-400 text-gray-950 text-[10px] font-extrabold">
+                                            ⭐ สำนักแนะนำอย่างเป็นทางการ
+                                        </span>
+                                        <div class="text-lg sm:text-xl font-extrabold text-gray-900 mt-1">
+                                            โปรไฟล์: สำนักอาจารย์ดัง พารวย
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="text-[11px] text-gray-500">ยอดผู้เข้าชมสะสม</div>
+                                        <div class="text-lg font-black text-red-600">14,820 ครั้ง</div>
+                                    </div>
+                                </div>
+
+                                <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs font-bold text-amber-950">
+                                    💬 ช่องทางติดต่อสำนัก: เข้ากลุ่มแนวทางฟรี แอด Line: @ajarnparuay หรือเพจ Facebook: อาจารย์ดังพารวย
+                                </div>
+
+                                <!-- จำลองตู้โชว์วัตถุมงคลในหน้าโปรไฟล์สำนัก -->
+                                <div class="space-y-2">
+                                    <div class="text-xs font-extrabold text-gray-800 flex items-center justify-between">
+                                        <span>ตู้โชว์วัตถุมงคล & เครื่องรางประจำสำนัก</span>
+                                        <span class="text-[11px] text-emerald-700 font-bold">เจ้าสำนักอัปโหลดเองได้ 24 ชม.</span>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div class="rounded-xl border border-amber-200 p-3 bg-amber-50/40 flex flex-col justify-between">
+                                            <div>
+                                                <div class="text-xs font-extrabold text-gray-900">ธูปมงคลไอ้ไข่ พารวย (ชุด 10 แท่ง)</div>
+                                                <div class="text-[11px] text-gray-500 mt-0.5">จุดขอพรโชคลาภ เลขชัด</div>
+                                            </div>
+                                            <div class="mt-2 py-1.5 rounded-lg bg-red-600 text-white text-[11px] font-extrabold text-center">
+                                                คลิกสั่งซื้อที่ LINE สำนัก →
+                                            </div>
+                                        </div>
+                                        <div class="rounded-xl border border-amber-200 p-3 bg-amber-50/40 flex flex-col justify-between">
+                                            <div>
+                                                <div class="text-xs font-extrabold text-gray-900">แผ่นทองท้าวเวสสุวรรณ เรียกทรัพย์</div>
+                                                <div class="text-[11px] text-gray-500 mt-0.5">ผ่านพิธีปลุกเสก พกติดมือถือ</div>
+                                            </div>
+                                            <div class="mt-2 py-1.5 rounded-lg bg-red-600 text-white text-[11px] font-extrabold text-center">
+                                                คลิกสั่งซื้อที่เพจสำนัก →
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- จำลองตารางผลงานย้อนหลัง -->
+                                <div class="pt-2 border-t border-gray-100">
+                                    <div class="text-xs font-extrabold text-gray-800 mb-1.5">
+                                        ตารางสถิติผลงานเลขเด็ดย้อนหลัง (สร้างความมั่นใจให้ลูกศิษย์)
+                                    </div>
+                                    <div class="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 flex items-center justify-between text-xs">
+                                        <span class="font-bold text-gray-800">งวดล่าสุด: ให้เลข 89 / 589</span>
+                                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white font-extrabold text-[11px]">เข้าตรง!</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ฝั่งขวา: ตารางเปรียบเทียบ สำนักลงฟรี vs สำนักแนะนำ (Sponsored) -->
+                            <div class="lg:col-span-5 bg-white/10 backdrop-blur-xs rounded-2xl p-5 sm:p-6 border border-white/20 flex flex-col justify-between space-y-4">
+                                <div class="space-y-3">
+                                    <h4 class="text-lg font-extrabold text-yellow-300">
+                                        เปรียบเทียบสิทธิ์: สำนักทั่วไป vs สำนักแนะนำ
+                                    </h4>
+                                    <div class="space-y-2.5 text-xs sm:text-sm">
+                                        <div class="p-3 rounded-xl bg-black/30 border border-white/10">
+                                            <div class="font-bold text-white">1. พื้นที่แสดงผล & การเปิดเลข</div>
+                                            <div class="text-gray-300 text-xs mt-1">
+                                                • สำนักทั่วไป: อยู่ลำดับปกติ และถูกล็อกเลขเป็น VIP เมื่อติดอันดับ<br />
+                                                • <strong class="text-yellow-300">สำนักแนะนำ:</strong> ปักหมุดหน้าแรก + แถวบนสุด + เปิดโชว์เลขฟรี 100%
+                                            </div>
+                                        </div>
+                                        <div class="p-3 rounded-xl bg-black/30 border border-white/10">
+                                            <div class="font-bold text-white">2. การแสดง Line ID / ชื่อเพจอาจารย์</div>
+                                            <div class="text-gray-300 text-xs mt-1">
+                                                • สำนักทั่วไป: <span class="text-red-300">ไม่แสดงช่องทางติดต่อบนการ์ด</span><br />
+                                                • <strong class="text-yellow-300">สำนักแนะนำ:</strong> โชว์ Line ID / เพจ เด่นชัดทั้งบนการ์ดและหน้าโปรไฟล์
+                                            </div>
+                                        </div>
+                                        <div class="p-3 rounded-xl bg-black/30 border border-white/10">
+                                            <div class="font-bold text-white">3. ตู้โชว์ขายวัตถุมงคล & ของสายมู</div>
+                                            <div class="text-gray-300 text-xs mt-1">
+                                                • สำนักทั่วไป: <span class="text-red-300">ไม่สามารถลงขายสินค้าได้</span><br />
+                                                • <strong class="text-yellow-300">สำนักแนะนำ:</strong> ลงสินค้าผ่านพอร์ทัลเจ้าสำนักได้เอง โชว์ทั้งในหน้าโปรไฟล์สำนัก, หน้าแรก, หน้าเบอร์มงคล และหน้าทำนายฝัน!
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <a
+                                    :href="contact.line_url"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="w-full py-3.5 px-4 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-gray-950 font-extrabold text-sm text-center shadow-lg transition block"
+                                >
+                                    ทัก LINE เปิดสิทธิ์สำนักแนะนำทันที ({{ contact.line_id }}) →
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>

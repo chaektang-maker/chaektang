@@ -50,7 +50,8 @@ class SourceOwnerPortalController extends Controller
     private function resolveSourcePlatform(Source $source): Platform
     {
         $slug = 'source-' . $source->id;
-        $shouldBeActive = $source->status === 'active';
+        // เปิดให้สินค้าของสำนักแสดงบนหน้าเว็บเฉพาะเมื่อสำนักเปิดแสดง (active) และอยู่ในสถานะโปรโมท (Sponsored) เท่านั้น
+        $shouldBeActive = $source->status === 'active' && $source->isCurrentlyPromoted();
 
         $platform = Platform::where('slug', $slug)
             ->orWhere('name', $source->name)
@@ -179,13 +180,13 @@ class SourceOwnerPortalController extends Controller
             'description' => trim((string) ($validated['description'] ?? '')) ?: null,
         ]);
 
-        // ซิงค์ชื่อร้านค้า Platform ให้ตรงกับชื่อสำนักและสถานะการแสดงผล
+        // ซิงค์ชื่อร้านค้า Platform ให้ตรงกับชื่อสำนักและสถานะโปรโมท
         Platform::where('slug', 'source-' . $source->id)
             ->orWhere('name', $oldName)
             ->update([
                 'name' => $source->name,
                 'slug' => 'source-' . $source->id,
-                'is_active' => $source->status === 'active',
+                'is_active' => $source->status === 'active' && $source->isCurrentlyPromoted(),
             ]);
 
         return redirect()->route('backportal.index', ['source_id' => $source->id])
@@ -249,6 +250,12 @@ class SourceOwnerPortalController extends Controller
         $source = $this->resolveActiveSource($request);
         if (!$source) {
             abort(404);
+        }
+
+        $user = $request->user('web');
+        if (!$source->isCurrentlyPromoted() && (!$user || !$user->isAdmin())) {
+            return redirect()->route('backportal.index', ['source_id' => $source->id])
+                ->with('error', 'สิทธิ์การลงสินค้าสายมูและวัตถุมงคล สงวนไว้สำหรับ "สำนักแนะนำ (VIP Partner)" กรุณาติดต่อแอดมินเพื่อเปิดแพ็กเกจโปรโมทสำนักครับ');
         }
 
         $validated = $request->validate([
