@@ -37,7 +37,7 @@ const goToPage = (url) => {
 
 <template>
     <Head>
-        <title>เลข 6 หลักทุกรางวัลที่ยังไม่เคยออก - แจกตัง</title>
+        <title>เลข 6 หลักทุกรางวัลที่ยังไม่เคยออก - จิตตัง</title>
         <meta name="description" content="สถิติเลข 6 หลักของทุกรางวัล (รางวัลที่ 1-5) สลากกินแบ่งรัฐบาล ที่ยังไม่เคยออกเลย" />
     </Head>
 
@@ -120,7 +120,7 @@ const goToPage = (url) => {
                         </button>
 
                         <!-- Links ตัวเลขบางส่วน (แสดงแบบง่าย ๆ ถัดไป 2 หน้าและก่อน 2 หน้า) -->
-                        <template v-for="link in numbers.links.slice(1, -1)" :key="link.label">
+                        <template v-for="(link, idx) in numbers.links.slice(1, -1)" :key="`${idx}-${link.label}`">
                             <button 
                                 v-if="(parseInt(link.label) >= numbers.current_page - 2) && (parseInt(link.label) <= numbers.current_page + 2)"
                                 @click="goToPage(link.url)" 

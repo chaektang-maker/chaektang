@@ -22,7 +22,7 @@ class CustomerRegisteredUserController extends Controller
     }
 
     /**
-     * จัดรูปแบบค่าที่กรอกในช่อง email (รองรับทั้งอีเมล และ เบอร์โทรศัพท์มือถือ 10 หลัก)
+     * จัดรูปแบบค่าที่กรอกในช่อง email (รองรับทั้งอีเมล และ เบอร์โทรมงคล 10 หลัก)
      */
     public static function normalizeLoginIdentifier(string $raw): string
     {
@@ -47,17 +47,17 @@ class CustomerRegisteredUserController extends Controller
             'email' => ['required', 'string', 'max:255', 'unique:customers,email'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ], [
-            'email.required' => 'กรุณากรอกเบอร์โทรศัพท์มือถือ หรือ อีเมล',
-            'email.unique' => 'เบอร์โทรศัพท์หรืออีเมลนี้ถูกใช้สมัครสมาชิกไปแล้ว สามารถกดเข้าสู่ระบบหรือตั้งรหัสผ่านใหม่ได้เลยครับ',
+            'email.required' => 'กรุณากรอกเบอร์โทรมงคล หรือ อีเมล',
+            'email.unique' => 'เบอร์โทรมงคลศัพท์หรืออีเมลนี้ถูกใช้สมัครสมาชิกไปแล้ว สามารถกดเข้าสู่ระบบหรือตั้งรหัสผ่านใหม่ได้เลยครับ',
         ]);
 
-        // ตรวจสอบว่าเป็นอีเมลที่ถูกต้อง หรือ เบอร์โทรศัพท์ 9-10 หลัก
+        // ตรวจสอบว่าเป็นอีเมลที่ถูกต้อง หรือ เบอร์โทรมงคลศัพท์ 9-10 หลัก
         $isEmail = filter_var($normalizedIdentifier, FILTER_VALIDATE_EMAIL) !== false;
         $isPhone = preg_match('/^0\d{8,9}$/', $normalizedIdentifier) === 1;
 
         if (!$isEmail && !$isPhone) {
             throw ValidationException::withMessages([
-                'email' => 'กรุณากรอกเบอร์โทรศัพท์มือถือ 10 หลัก (เช่น 0891234567) หรือ อีเมลให้ถูกต้อง',
+                'email' => 'กรุณากรอกเบอร์โทรมงคล 10 หลัก (เช่น 0891234567) หรือ อีเมลให้ถูกต้อง',
             ]);
         }
 

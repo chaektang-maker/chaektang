@@ -133,14 +133,14 @@ const getLevelBadge = (level) => {
 </script>
 
 <template>
-    <Head title="จัดการตำราเบอร์มงคล (00-99) - Backoffice" />
+    <Head title="จัดการตำราเบอร์โทรมงคล (00-99) - Backoffice" />
 
     <AuthenticatedLayout>
         <template #header>
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                     <h2 class="font-bold text-xl text-yellow-400 leading-tight flex items-center gap-2">
-                        <span>📱</span> จัดการตำราเบอร์มงคล (คู่เลข 00 - 99)
+                        <span>📱</span> จัดการตำราเบอร์โทรมงคล (คู่เลข 00 - 99)
                     </h2>
                     <p class="text-xs text-gray-400 mt-1">
                         ปรับแต่งความหมาย คะแนนความมงคล และคะแนน 4 ด้าน (การเงิน การงาน เสน่ห์ สุขภาพ) ได้ตามตำราของคุณ
@@ -151,7 +151,7 @@ const getLevelBadge = (level) => {
                     target="_blank"
                     class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 hover:bg-amber-500/30 text-sm font-bold transition"
                 >
-                    <span>🔮</span> เปิดหน้าวิเคราะห์เบอร์มงคล
+                    <span>🔮</span> เปิดหน้าวิเคราะห์เบอร์โทรมงคล
                 </a>
             </div>
         </template>

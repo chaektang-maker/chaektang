@@ -19,7 +19,7 @@ use Inertia\Response;
 class CustomerNewPasswordController extends Controller
 {
     /**
-     * แสดงฟอร์มตั้งรหัสผ่านใหม่ด้วยตัวเอง (รองรับทั้งเบอร์โทรศัพท์และอีเมล)
+     * แสดงฟอร์มตั้งรหัสผ่านใหม่ด้วยตัวเอง (รองรับทั้งเบอร์โทรมงคลศัพท์และอีเมล)
      */
     public function create(Request $request): Response
     {

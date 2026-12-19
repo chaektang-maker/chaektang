@@ -45,7 +45,7 @@ const submit = () => {
 
             <form @submit.prevent="submit" class="space-y-6">
                 <div>
-                    <InputLabel for="email" value="เบอร์โทรศัพท์ (10 หลัก) หรือ อีเมล" class="text-gray-700 font-medium" />
+                    <InputLabel for="email" value="เบอร์โทรมงคลศัพท์ (10 หลัก) หรือ อีเมล" class="text-gray-700 font-medium" />
                     <TextInput
                         id="email"
                         type="text"
@@ -54,7 +54,7 @@ const submit = () => {
                         required
                         autofocus
                         autocomplete="username"
-                        placeholder="กรุณากรอกเบอร์โทรศัพท์ หรือ อีเมล"
+                        placeholder="กรุณากรอกเบอร์โทรมงคลศัพท์ หรือ อีเมล"
                     />
                     <InputError class="mt-2" :message="form.errors.email" />
                 </div>

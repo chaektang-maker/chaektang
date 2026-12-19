@@ -38,12 +38,12 @@ const resetFilters = () => {
 
 <template>
     <Head>
-        <title>สถิติหวยย้อนหลัง - แจกตัง | สถิติเลขออกบ่อย</title>
+        <title>สถิติหวยย้อนหลัง - จิตตัง | สถิติเลขออกบ่อย</title>
         <meta name="description" content="สถิติหวยย้อนหลัง สถิติเลขออกบ่อย 2 ตัว 3 ตัว เลขวิ่ง หวยเลขเด็ด วิเคราะห์ข้อมูลหวยย้อนหลังหลายปี" />
         <meta name="keywords" content="สถิติหวย, สถิติเลขออกบ่อย, สถิติหวยย้อนหลัง, หวยเลขเด็ด, เลขออกบ่อย, วิเคราะห์หวย" />
-        <meta property="og:title" content="สถิติหวยย้อนหลัง - แจกตัง" />
+        <meta property="og:title" content="สถิติหวยย้อนหลัง - จิตตัง" />
         <meta property="og:description" content="สถิติหวยย้อนหลัง สถิติเลขออกบ่อย 2 ตัว 3 ตัว เลขวิ่ง หวยเลขเด็ด" />
-        <meta name="twitter:title" content="สถิติหวยย้อนหลัง - แจกตัง" />
+        <meta name="twitter:title" content="สถิติหวยย้อนหลัง - จิตตัง" />
         <meta name="twitter:description" content="สถิติหวยย้อนหลัง สถิติเลขออกบ่อย 2 ตัว 3 ตัว เลขวิ่ง หวยเลขเด็ด" />
     </Head>
     

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\LottoDetailsFetcherService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Log;
 
 class LottoDetailsController extends Controller
 {
@@ -18,9 +19,10 @@ class LottoDetailsController extends Controller
             $result = $service->fetchAndSaveAllPending();
             return response()->json($result, 200, [], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
         } catch (\Exception $e) {
+            Log::error('fetchAllPending failed: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'error' => 'Server error: ' . $e->getMessage()
+                'error' => 'เกิดข้อผิดพลาดในระบบ กรุณาลองใหม่อีกครั้ง'
             ], 500, [], JSON_UNESCAPED_UNICODE);
         }
     }
@@ -36,16 +38,17 @@ class LottoDetailsController extends Controller
             if ($limit < 1 || $limit > 100) {
                 return response()->json([
                     'success' => false,
-                    'error' => 'Invalid limit. Must be between 1-100'
+                    'error' => 'จำนวนงวดไม่ถูกต้อง ต้องอยู่ระหว่าง 1-100'
                 ], 400, [], JSON_UNESCAPED_UNICODE);
             }
 
             $result = $service->fetchAndSaveBatch($limit);
             return response()->json($result, 200, [], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
         } catch (\Exception $e) {
+            Log::error('fetchBatch failed: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'error' => 'Server error: ' . $e->getMessage()
+                'error' => 'เกิดข้อผิดพลาดในระบบ กรุณาลองใหม่อีกครั้ง'
             ], 500, [], JSON_UNESCAPED_UNICODE);
         }
     }
@@ -61,16 +64,17 @@ class LottoDetailsController extends Controller
             if (empty($lottoId)) {
                 return response()->json([
                     'success' => false,
-                    'error' => 'Invalid lotto_id'
+                    'error' => 'กรุณาระบุรหัสงวด (lotto_id) ให้ถูกต้อง'
                 ], 400, [], JSON_UNESCAPED_UNICODE);
             }
 
             $result = $service->fetchAndSaveSingle($lottoId);
             return response()->json($result, 200, [], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
         } catch (\Exception $e) {
+            Log::error('fetchSingle failed: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'error' => 'Server error: ' . $e->getMessage()
+                'error' => 'เกิดข้อผิดพลาดในระบบ กรุณาลองใหม่อีกครั้ง'
             ], 500, [], JSON_UNESCAPED_UNICODE);
         }
     }
@@ -96,9 +100,10 @@ class LottoDetailsController extends Controller
             $result = $service->saveManualPrizes($validated['lotto_id'], $validated);
             return response()->json($result, 200, [], JSON_UNESCAPED_UNICODE);
         } catch (\Exception $e) {
+            Log::error('saveManual failed: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'error' => 'Server error: ' . $e->getMessage(),
+                'error' => 'เกิดข้อผิดพลาดในการบันทึกข้อมูล กรุณาลองใหม่อีกครั้ง',
             ], 500, [], JSON_UNESCAPED_UNICODE);
         }
     }

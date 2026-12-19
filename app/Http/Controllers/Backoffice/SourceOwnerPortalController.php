@@ -53,9 +53,8 @@ class SourceOwnerPortalController extends Controller
         // เปิดให้สินค้าของสำนักแสดงบนหน้าเว็บเฉพาะเมื่อสำนักเปิดแสดง (active) และอยู่ในสถานะโปรโมท (Sponsored) เท่านั้น
         $shouldBeActive = $source->status === 'active' && $source->isCurrentlyPromoted();
 
-        $platform = Platform::where('slug', $slug)
-            ->orWhere('name', $source->name)
-            ->first();
+        // จับคู่ด้วย slug เฉพาะของสำนักเท่านั้น (ป้องกันการเขียนทับ Platform หลัก เช่น Shopee/Lazada กรณีชื่อซ้ำ)
+        $platform = Platform::where('slug', $slug)->first();
 
         if (!$platform) {
             $platform = Platform::create([
@@ -65,10 +64,9 @@ class SourceOwnerPortalController extends Controller
                 'sort_order' => 0,
             ]);
         } else {
-            if ($platform->is_active !== $shouldBeActive || $platform->name !== $source->name || $platform->slug !== $slug) {
+            if ($platform->is_active !== $shouldBeActive || $platform->name !== $source->name) {
                 $platform->update([
                     'name' => $source->name,
-                    'slug' => $slug,
                     'is_active' => $shouldBeActive,
                 ]);
             }
@@ -122,9 +120,7 @@ class SourceOwnerPortalController extends Controller
                 'updated_at' => $n->updated_at instanceof \DateTimeInterface ? $n->updated_at->toIso8601String() : (string) $n->updated_at,
             ]);
 
-        $platform = Platform::where('slug', 'source-' . $source->id)
-            ->orWhere('name', $source->name)
-            ->first();
+        $platform = Platform::where('slug', 'source-' . $source->id)->first();
 
         $products = $platform
             ? AffiliateProduct::where('platform_id', $platform->id)
@@ -135,9 +131,10 @@ class SourceOwnerPortalController extends Controller
                     'id' => $p->id,
                     'title' => $p->title,
                     'description' => $p->description ?? '',
-                    'image_url' => $p->image_url ?? '',
+                    'image_url' => MediaStorageService::url($p->image_url) ?? '',
                     'affiliate_url' => $p->affiliate_url ?? '',
                     'is_active' => (bool) $p->is_active,
+                    'click_count' => (int) ($p->click_count ?? 0),
                 ])
             : collect();
 
@@ -172,20 +169,21 @@ class SourceOwnerPortalController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string|max:500',
+        ], [
+            'name.required' => 'กรุณากรอกชื่อสำนัก',
+            'name.max' => 'ชื่อสำนักต้องไม่เกิน 255 ตัวอักษร',
+            'description.max' => 'คำโปรย/ช่องทางติดต่อต้องไม่เกิน 500 ตัวอักษร',
         ]);
 
-        $oldName = $source->name;
         $source->update([
             'name' => trim($validated['name']),
             'description' => trim((string) ($validated['description'] ?? '')) ?: null,
         ]);
 
-        // ซิงค์ชื่อร้านค้า Platform ให้ตรงกับชื่อสำนักและสถานะโปรโมท
+        // ซิงค์ชื่อร้านค้า Platform เฉพาะของสำนักนี้ (จับคู่ด้วย slug เท่านั้นเพื่อไม่กระทบ Platform อื่น)
         Platform::where('slug', 'source-' . $source->id)
-            ->orWhere('name', $oldName)
             ->update([
                 'name' => $source->name,
-                'slug' => 'source-' . $source->id,
                 'is_active' => $source->status === 'active' && $source->isCurrentlyPromoted(),
             ]);
 
@@ -266,6 +264,11 @@ class SourceOwnerPortalController extends Controller
             'image_url' => 'nullable|string|max:2048',
             'image_file' => 'nullable|file|image|max:5120',
             'is_active' => 'nullable|boolean',
+        ], [
+            'title.required' => 'กรุณากรอกชื่อสินค้า / วัตถุมงคล',
+            'affiliate_url.required' => 'กรุณากรอกลิงก์สั่งซื้อ / LINE หรือเพจของสำนัก',
+            'image_file.image' => 'กรุณาเลือกไฟล์รูปภาพที่ถูกต้อง (JPG, PNG, WEBP)',
+            'image_file.max' => 'ขนาดรูปภาพต้องไม่เกิน 5 MB',
         ]);
 
         $platform = $this->resolveSourcePlatform($source);

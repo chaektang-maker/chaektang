@@ -116,7 +116,7 @@ const showingNavigationDropdown = ref(false);
                                             <button
                                                 type="button"
                                                 class="inline-flex items-center px-2 py-1 text-sm font-medium leading-5 transition duration-150 ease-in-out focus:outline-none"
-                                                :class="route().current('backoffice.platforms.*') || route().current('backoffice.affiliate-products.*') || route().current('backoffice.posts.*') || route().current('backoffice.phone-pairs.*') || route().current('backoffice.dream-dictionary.*') ? 'text-gray-900 font-bold border-b-2 border-indigo-500' : 'text-gray-500 hover:text-gray-700'"
+                                                :class="route().current('backoffice.platforms.*') || route().current('backoffice.affiliate-products.*') || route().current('backoffice.marketing-guide.*') || route().current('backoffice.posts.*') || route().current('backoffice.phone-pairs.*') || route().current('backoffice.house-rules.*') || route().current('backoffice.dream-dictionary.*') ? 'text-gray-900 font-bold border-b-2 border-indigo-500' : 'text-gray-500 hover:text-gray-700'"
                                             >
                                                 <span>คอนเทนต์ & สายมู</span>
                                                 <svg class="ms-1 h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
@@ -129,13 +129,19 @@ const showingNavigationDropdown = ref(false);
                                                 🌙 ตำราทำนายฝัน (ก-ฮ)
                                             </DropdownLink>
                                             <DropdownLink :href="route('backoffice.phone-pairs.index')">
-                                                📱 ตำราเบอร์มงคล (00-99)
+                                                📱 ตำราเบอร์โทรมงคล (00-99)
+                                            </DropdownLink>
+                                            <DropdownLink :href="route('backoffice.house-rules.index')">
+                                                🏠 ตำราบ้านเลขที่ & ฮวงจุ้ย (1-9)
                                             </DropdownLink>
                                             <DropdownLink :href="route('backoffice.affiliate-products.index')">
                                                 🧿 สินค้าวัตถุมงคล (Affiliate)
                                             </DropdownLink>
                                             <DropdownLink :href="route('backoffice.platforms.index')">
                                                 🛒 แพลตฟอร์มร้านค้า
+                                            </DropdownLink>
+                                            <DropdownLink :href="route('backoffice.marketing-guide.index')">
+                                                📘 คู่มือการตลาด & สปอนเซอร์
                                             </DropdownLink>
                                             <DropdownLink :href="route('backoffice.posts.index')">
                                                 📝 บทความ SEO
@@ -353,7 +359,14 @@ const showingNavigationDropdown = ref(false);
                             :href="route('backoffice.phone-pairs.index')"
                             :active="route().current('backoffice.phone-pairs.*')"
                         >
-                            📱 ตำราเบอร์มงคล (00-99)
+                            📱 ตำราเบอร์โทรมงคล (00-99)
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            v-if="$page.props.auth.user?.is_admin"
+                            :href="route('backoffice.house-rules.index')"
+                            :active="route().current('backoffice.house-rules.*')"
+                        >
+                            🏠 ตำราบ้านเลขที่ & ฮวงจุ้ย (1-9)
                         </ResponsiveNavLink>
                         <ResponsiveNavLink
                             v-if="$page.props.auth.user?.is_admin"
@@ -368,6 +381,13 @@ const showingNavigationDropdown = ref(false);
                             :active="route().current('backoffice.affiliate-products.*')"
                         >
                             วัตถุมงคล
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            v-if="$page.props.auth.user?.is_admin"
+                            :href="route('backoffice.marketing-guide.index')"
+                            :active="route().current('backoffice.marketing-guide.*')"
+                        >
+                            📘 คู่มือการตลาด & สปอนเซอร์
                         </ResponsiveNavLink>
                         <ResponsiveNavLink
                             v-if="$page.props.auth.user?.is_admin"

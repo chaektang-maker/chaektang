@@ -15,8 +15,8 @@ defineProps({
 
 const page = usePage();
 const contact = computed(() => page.props.contactInfo || {
-    line_id: '@chaektang',
-    line_url: 'https://line.me/ti/p/~@chaektang',
+    line_id: '@jittang',
+    line_url: 'https://line.me/ti/p/~@jittang',
     phone: '083-487-1695',
 });
 
@@ -32,7 +32,7 @@ const submit = () => {
 
 <template>
     <GuestLayout>
-        <Head title="ลืมรหัสผ่าน / ตั้งรหัสผ่านใหม่ - แจกตัง" />
+        <Head title="ลืมรหัสผ่าน / ตั้งรหัสผ่านใหม่ - จิตตัง" />
 
         <div class="w-full max-w-md space-y-6">
             <div class="text-center">
@@ -40,7 +40,7 @@ const submit = () => {
                     ลืมรหัสผ่านใช่หรือไม่?
                 </h1>
                 <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">
-                    คุณสามารถยืนยัน <strong>เบอร์โทรศัพท์ (หรืออีเมล)</strong> คู่กับ <strong>ชื่อที่ใช้สมัคร</strong> เพื่อไปหน้าตั้งรหัสผ่านใหม่ด้วยตัวเองได้ทันทีโดยไม่ต้องเปิดอีเมลครับ
+                    คุณสามารถยืนยัน <strong>เบอร์โทรมงคลศัพท์ (หรืออีเมล)</strong> คู่กับ <strong>ชื่อที่ใช้สมัคร</strong> เพื่อไปหน้าตั้งรหัสผ่านใหม่ด้วยตัวเองได้ทันทีโดยไม่ต้องเปิดอีเมลครับ
                 </p>
             </div>
 
@@ -53,7 +53,7 @@ const submit = () => {
 
             <form @submit.prevent="submit" class="space-y-4">
                 <div>
-                    <InputLabel for="email" value="1. เบอร์โทรศัพท์มือถือ หรือ อีเมลที่ใช้สมัคร *" class="font-bold text-gray-800" />
+                    <InputLabel for="email" value="1. เบอร์โทรมงคล หรือ อีเมลที่ใช้สมัคร *" class="font-bold text-gray-800" />
                     <TextInput
                         id="email"
                         type="text"
@@ -77,7 +77,7 @@ const submit = () => {
                         placeholder="เช่น สมชาย สายเฮง"
                     />
                     <p class="mt-1 text-[11px] text-gray-500">
-                        * เมื่อชื่อและเบอร์โทร/อีเมลตรงกัน ระบบจะพาไปหน้าตั้งรหัสผ่านใหม่ทันที (หากใช้อีเมลและเว้นว่างช่องชื่อไว้ ระบบจะส่งลิงก์ไปทางอีเมล)
+                        * เมื่อชื่อและเบอร์โทรมงคล/อีเมลตรงกัน ระบบจะพาไปหน้าตั้งรหัสผ่านใหม่ทันที (หากใช้อีเมลและเว้นว่างช่องชื่อไว้ ระบบจะส่งลิงก์ไปทางอีเมล)
                     </p>
                     <InputError class="mt-1.5" :message="form.errors.name" />
                 </div>

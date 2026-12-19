@@ -22,6 +22,9 @@ use Inertia\Inertia;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::post('/check-lottery', [HomeController::class, 'checkLottery'])->name('check-lottery');
+Route::post('/check-my-number', [\App\Http\Controllers\Public\NumberCheckController::class, 'check'])
+    ->middleware('throttle:60,1')
+    ->name('check-my-number');
 
 // Sitemap
 Route::get('/sitemap.xml', [\App\Http\Controllers\SitemapController::class, 'index'])->name('sitemap');
@@ -37,6 +40,8 @@ Route::get('/storage/{path}', function (string $path) {
 
 Route::get('/lucky-numbers', [LuckyNumbersController::class, 'index'])->name('lucky-numbers.index');
 Route::get('/sources/{source}', [\App\Http\Controllers\Public\SourceProfileController::class, 'show'])->name('sources.show');
+Route::get('/shops/{platform}', [\App\Http\Controllers\Public\ShopController::class, 'show'])->name('shops.show');
+Route::get('/go/product/{product}', [\App\Http\Controllers\Public\ShopController::class, 'redirectProduct'])->name('affiliate.go');
 Route::get('/advertise', fn () => Inertia::render('Public/Advertise'))->name('advertise.index');
 Route::get('/accuracy', [AccuracyController::class, 'index'])->name('accuracy.index');
 Route::get('/statistics', [StatisticsController::class, 'index'])->name('statistics.index');
@@ -46,9 +51,23 @@ Route::get('/recheck', [ResultsController::class, 'index'])->name('results.index
 Route::get('/lotto-analyzer', [\App\Http\Controllers\Public\LottoAnalyzerController::class, 'index'])->name('lotto-analyzer.index');
 Route::post('/lotto-analyzer/analyze', [\App\Http\Controllers\Public\LottoAnalyzerController::class, 'analyze'])->name('lotto-analyzer.analyze');
 
-// Phone Analyzer (วิเคราะห์เบอร์มงคล & ถอดรหัสเลขนำโชคจากเบอร์มือถือ)
+// Phone Analyzer (วิเคราะห์เบอร์โทรมงคล & ถอดรหัสเลขนำโชคจากเบอร์มือถือ)
 Route::get('/phone-analyzer', [\App\Http\Controllers\Public\PhoneAnalyzerController::class, 'index'])->name('phone-analyzer.index');
 Route::post('/phone-analyzer/analyze', [\App\Http\Controllers\Public\PhoneAnalyzerController::class, 'analyze'])->name('phone-analyzer.analyze');
+
+// License Plate Analyzer (วิเคราะห์ป้ายทะเบียนมงคล & ถอดรหัสเลขนำโชคจากทะเบียนรถ)
+Route::get('/license-plate-analyzer', [\App\Http\Controllers\Public\LicensePlateAnalyzerController::class, 'index'])->name('license-plate-analyzer.index');
+Route::post('/license-plate-analyzer/analyze', [\App\Http\Controllers\Public\LicensePlateAnalyzerController::class, 'analyze'])->name('license-plate-analyzer.analyze');
+
+// House Number Analyzer (วิเคราะห์บ้านเลขที่มงคล ฮวงจุ้ย & ถอดรหัสเลขนำโชคจากบ้านเลขที่)
+Route::get('/house-number-analyzer', [\App\Http\Controllers\Public\HouseNumberAnalyzerController::class, 'index'])->name('house-number-analyzer.index');
+Route::post('/house-number-analyzer/analyze', [\App\Http\Controllers\Public\HouseNumberAnalyzerController::class, 'analyze'])->name('house-number-analyzer.analyze');
+
+// Personal Lucky Summary (สรุปเลขมงคลส่วนตัวประจำงวดนี้ — รวมเบอร์โทร + ทะเบียนรถ + บ้านเลขที่ + วันเกิด)
+Route::get('/personal-lucky', [\App\Http\Controllers\Public\PersonalLuckyController::class, 'index'])->name('personal-lucky.index');
+Route::post('/personal-lucky/analyze', [\App\Http\Controllers\Public\PersonalLuckyController::class, 'analyze'])
+    ->middleware('throttle:30,1')
+    ->name('personal-lucky.analyze');
 Route::get('/undrawn-first-prizes', [\App\Http\Controllers\Public\UndrawnFirstPrizeController::class, 'index'])->name('undrawn-first-prizes.index');
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
@@ -65,12 +84,27 @@ Route::post('/dream-interpretation', [DreamInterpretationController::class, 'int
     ->middleware('throttle:10,1')
     ->name('dream-interpretation.interpret');
 
+// สมุดจดหวยส่วนตัว — ตรวจผลให้อัตโนมัติ (เปิดให้ทุกคนใช้งานได้ทันที สมาชิกบันทึกขึ้นระบบออนไลน์)
+Route::get('/my-numbers', [\App\Http\Controllers\Public\PersonalLotteryController::class, 'index'])->name('my-numbers.index');
+Route::post('/my-numbers/evaluate', [\App\Http\Controllers\Public\PersonalLotteryController::class, 'evaluateGuest'])
+    ->middleware('throttle:30,1')
+    ->name('my-numbers.evaluate');
+
+// กระดานเซียนประจำเว็บจิตตัง (สมาชิกส่งเลข 1 ชุด/งวด ตรวจผลออโต้ + จัดอันดับเซียน)
+Route::get('/guru-board', [\App\Http\Controllers\Public\CommunityPickController::class, 'index'])->name('guru-board.index');
+
 // หน้าแนะนำสิทธิพิเศษและแพ็กเกจ VIP (เปิดให้ทุกคนเข้าดูข้อเสนอก่อนตัดสินใจได้ทันที)
 Route::get('/request-vip', [\App\Http\Controllers\Customer\VipRequestController::class, 'create'])->name('vip-request.create');
 
-// ลูกค้าส่งสลิปขอเปิดสิทธิ์ VIP (ต้องล็อกอิน)
+// ลูกค้าส่งสลิปขอเปิดสิทธิ์ VIP & บันทึกสมุดจดหวยออนไลน์ (ต้องล็อกอิน)
 Route::middleware('auth:customer')->group(function () {
     Route::post('/request-vip', [\App\Http\Controllers\Customer\VipRequestController::class, 'store'])->name('vip-request.store');
+    Route::post('/my-numbers', [\App\Http\Controllers\Public\PersonalLotteryController::class, 'store'])->name('my-numbers.store');
+    Route::post('/my-numbers/import', [\App\Http\Controllers\Public\PersonalLotteryController::class, 'importGuest'])->name('my-numbers.import');
+    Route::delete('/my-numbers/{note}', [\App\Http\Controllers\Public\PersonalLotteryController::class, 'destroy'])->name('my-numbers.destroy');
+    Route::post('/guru-board', [\App\Http\Controllers\Public\CommunityPickController::class, 'store'])
+        ->middleware('throttle:15,1')
+        ->name('guru-board.store');
 });
 
 // ถ้าเข้าที่ /backoffice:
@@ -149,17 +183,23 @@ Route::middleware('auth:web')->group(function () {
             Route::get('permissions', [\App\Http\Controllers\Backoffice\PermissionController::class, 'index'])->name('permissions.index');
             Route::put('permissions/{user}', [\App\Http\Controllers\Backoffice\PermissionController::class, 'update'])->name('permissions.update');
 
-            // แพลตฟอร์ม & สินค้าวัตถุมงคล (Affiliate) & ตำราเบอร์มงคล
+            // แพลตฟอร์ม & สินค้าวัตถุมงคล (Affiliate) & ตำราเบอร์โทรมงคล & คู่มือการตลาด
+            Route::get('marketing-guide', fn () => Inertia::render('Backoffice/MarketingGuide/Index'))->name('marketing-guide.index');
             Route::resource('platforms', \App\Http\Controllers\Backoffice\PlatformController::class);
             Route::resource('affiliate-products', \App\Http\Controllers\Backoffice\AffiliateProductController::class);
             Route::post('posts/upload-image', [\App\Http\Controllers\Backoffice\PostController::class, 'uploadImage'])->name('posts.upload-image');
             Route::post('posts/{post}/toggle-publish', [\App\Http\Controllers\Backoffice\PostController::class, 'togglePublish'])->name('posts.toggle-publish');
             Route::resource('posts', \App\Http\Controllers\Backoffice\PostController::class);
 
-            // จัดการตำราเบอร์มงคล (00-99) แบบ Hybrid (Default + Database Override)
+            // จัดการตำราเบอร์โทรมงคล (00-99) แบบ Hybrid (Default + Database Override)
             Route::get('phone-pairs', [\App\Http\Controllers\Backoffice\PhonePairAdminController::class, 'index'])->name('phone-pairs.index');
             Route::put('phone-pairs/{pair}', [\App\Http\Controllers\Backoffice\PhonePairAdminController::class, 'update'])->name('phone-pairs.update');
             Route::delete('phone-pairs/{pair}/reset', [\App\Http\Controllers\Backoffice\PhonePairAdminController::class, 'reset'])->name('phone-pairs.reset');
+
+            // จัดการตำราบ้านเลขที่มงคล (เลขฐาน 1-9 & ของเสริมฮวงจุ้ย) แบบ Hybrid (Default + Database Override)
+            Route::get('house-rules', [\App\Http\Controllers\Backoffice\HouseRuleAdminController::class, 'index'])->name('house-rules.index');
+            Route::put('house-rules/{digit}', [\App\Http\Controllers\Backoffice\HouseRuleAdminController::class, 'update'])->name('house-rules.update');
+            Route::delete('house-rules/{digit}/reset', [\App\Http\Controllers\Backoffice\HouseRuleAdminController::class, 'reset'])->name('house-rules.reset');
 
             // จัดการตำราทำนายฝัน (ก-ฮ) + นำเข้าจากข้อความ/ไฟล์ .txt
             Route::get('dream-dictionary', [\App\Http\Controllers\Backoffice\DreamDictionaryAdminController::class, 'index'])->name('dream-dictionary.index');

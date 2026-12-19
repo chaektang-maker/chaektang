@@ -102,9 +102,10 @@ class HomeController extends Controller
             })
             ->toArray();
 
-        // แพลตฟอร์มที่มีสินค้า affiliate เปิดแสดง — แยก section ตามแพลตฟอร์ม
+        // แพลตฟอร์มที่มีสินค้า affiliate เปิดแสดงบนหน้าแรก — แยก section ตามแพลตฟอร์ม
         $affiliateSections = Platform::query()
             ->where('is_active', true)
+            ->forPage('home')
             ->orderBy('sort_order')
             ->orderBy('name')
             ->with(['affiliateProducts' => fn ($q) => $q->where('is_active', true)->orderBy('sort_order')])
@@ -114,14 +115,14 @@ class HomeController extends Controller
                 'platform' => [
                     'id' => $p->id,
                     'name' => $p->name,
-                    'logo_url' => $p->logo_url,
+                    'logo_url' => \App\Services\MediaStorageService::url($p->logo_url),
                 ],
                 'products' => $p->affiliateProducts->map(fn ($prod) => [
                     'id' => $prod->id,
                     'title' => $prod->title,
                     'description' => $prod->description,
-                    'image_url' => $prod->image_url,
-                    'affiliate_url' => $prod->affiliate_url,
+                    'image_url' => \App\Services\MediaStorageService::url($prod->image_url),
+                    'affiliate_url' => route('affiliate.go', $prod->id),
                 ])->values()->all(),
             ])
             ->values()
@@ -191,6 +192,32 @@ class HomeController extends Controller
                 ->all();
         }
 
+        // สรุปเลขชนหลายสำนักประจำงวดนี้ (Consensus Numbers)
+        $canViewVip = \App\Services\SiteSettingService::canUserViewVip($request);
+
+        $consensusDrawDate = $currentDrawDateStr;
+        $consensusNumbers = app(\App\Services\ConsensusNumberService::class)
+            ->getConsensusForDraw($consensusDrawDate, $canViewVip, 10);
+
+        // ถ้างวดล่าสุดยังไม่มีสำนักลงเลข ให้ลองดึงงวดล่าสุดที่มีเลขในระบบแทน
+        if (($consensusNumbers['total_sources'] ?? 0) === 0) {
+            $fallbackDraw = LotteryNumber::query()
+                ->join('sources', 'sources.id', '=', 'lottery_numbers.source_id')
+                ->where('sources.status', 'active')
+                ->whereNull('sources.deleted_at')
+                ->orderByDesc('lottery_numbers.draw_date')
+                ->value('lottery_numbers.draw_date');
+
+            $fallbackDrawStr = $fallbackDraw instanceof \DateTimeInterface
+                ? $fallbackDraw->format('Y-m-d')
+                : ($fallbackDraw ? substr((string) $fallbackDraw, 0, 10) : null);
+
+            if ($fallbackDrawStr && $fallbackDrawStr !== $consensusDrawDate) {
+                $consensusNumbers = app(\App\Services\ConsensusNumberService::class)
+                    ->getConsensusForDraw($fallbackDrawStr, $canViewVip, 10);
+            }
+        }
+
         // ดึงบทความล่าสุด 3 บทความเพื่อแสดงบนหน้าแรก (ช่วยดัน SEO และยอดคนอ่าน)
         $latestPosts = Post::query()
             ->where('is_published', true)
@@ -209,7 +236,7 @@ class HomeController extends Controller
                 'slug' => $p->slug,
                 'excerpt' => $p->excerpt,
                 'cover_image_url' => \App\Services\MediaStorageService::url($p->cover_image),
-                'author_name' => $p->author?->name ?? 'ทีมงานแจกตัง',
+                'author_name' => $p->author?->name ?? 'ทีมงานจิตตัง',
                 'published_at' => ($p->published_at ?? $p->created_at)?->format('d/m/Y'),
                 'view_count' => (int) ($p->view_count ?? 0),
             ])
@@ -223,6 +250,8 @@ class HomeController extends Controller
             'availableDraws' => $availableDraws,
             'affiliateSections' => $affiliateSections,
             'promotedNumbers' => $promotedNumbers,
+            'consensusNumbers' => $consensusNumbers,
+            'canViewVip' => $canViewVip,
             'latestPosts' => $latestPosts,
         ]);
     }

@@ -31,7 +31,7 @@ const submit = () => {
 
 <template>
     <GuestLayout>
-        <Head title="เข้าสู่ระบบพอร์ทัลเจ้าสำนัก & พาร์ทเนอร์ - แจกตัง" />
+        <Head title="เข้าสู่ระบบพอร์ทัลเจ้าสำนัก & พาร์ทเนอร์ - จิตตัง" />
 
         <div class="w-full max-w-md">
             <div class="text-center mb-8">
@@ -52,7 +52,7 @@ const submit = () => {
 
             <form @submit.prevent="submit" class="space-y-6">
                 <div>
-                    <InputLabel for="email" value="เบอร์โทรศัพท์มือถือ (10 หลัก) หรือ อีเมลเจ้าสำนัก" class="text-gray-700 font-medium" />
+                    <InputLabel for="email" value="เบอร์โทรมงคล (10 หลัก) หรือ อีเมลเจ้าสำนัก" class="text-gray-700 font-medium" />
                     <TextInput
                         id="email"
                         type="text"

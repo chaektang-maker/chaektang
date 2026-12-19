@@ -70,10 +70,10 @@ const togglePermission = (permissionId) => {
                             <InputError :message="form.errors.name" class="mt-2" />
                         </div>
 
-                        <!-- เบอร์โทรศัพท์ หรือ อีเมล -->
+                        <!-- เบอร์โทรมงคลศัพท์ หรือ อีเมล -->
                         <div>
                             <label for="email" class="block text-sm font-medium text-gray-700">
-                                เบอร์โทรศัพท์มือถือ (10 หลัก) หรือ อีเมล (สำหรับล็อกอิน)
+                                เบอร์โทรมงคล (10 หลัก) หรือ อีเมล (สำหรับล็อกอิน)
                             </label>
                             <TextInput
                                 id="email"

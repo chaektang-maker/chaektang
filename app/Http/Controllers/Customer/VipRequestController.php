@@ -18,8 +18,13 @@ class VipRequestController extends Controller
     /**
      * แสดงฟอร์มขอเป็น VIP (แนบสลิปชำระเงิน)
      */
-    public function create(Request $request): Response
+    public function create(Request $request): Response|\Illuminate\Http\RedirectResponse
     {
+        if (!\App\Services\SiteSettingService::isVipEnabled()) {
+            return redirect()->route('home')
+                ->with('success', 'ขณะนี้เว็บไซต์เปิดให้บริการฟรี 100% ทุกฟีเจอร์ ไม่จำเป็นต้องสมัคร VIP ครับ');
+        }
+
         VipRequest::ensureColumnsExist();
 
         $customer = $request->user('customer');

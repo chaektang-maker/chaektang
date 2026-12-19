@@ -112,7 +112,7 @@ class LottoDetailsFetcherService
 
             return null;
         } catch (\Exception $e) {
-            $this->lastError = "ไม่สามารถเชื่อมต่อ API ต้นทางได้ ({$e->getMessage()}) — สามารถใช้ปุ่ม '✍️ กรอกผลรางวัล' แทนได้";
+            $this->lastError = "ไม่สามารถเชื่อมต่อ API ต้นทางได้ในขณะนี้ — สามารถใช้ปุ่ม '✍️ กรอกผลรางวัล' แทนได้";
             Log::error("Error fetching lottery detail for ID {$lottoId} from GLO API: " . $e->getMessage());
             return null;
         }
@@ -133,6 +133,23 @@ class LottoDetailsFetcherService
             // บันทึกหรืออัปเดตข้อมูลหลัก (lotto_details)
             $date = $details['date'] ?? '';
             $endpoint = $details['endpoint'] ?? '';
+
+            // ตรวจสอบว่ามีงวดใน lotto_data แล้วหรือยัง (ป้องกัน Foreign Key error กรณีกรอก Lotto ID ใหม่ตรงๆ)
+            if (!LottoData::where('lotto_id', $lottoId)->exists() && preg_match('/^[0-9]{8}$/', $lottoId)) {
+                $day = substr($lottoId, 0, 2);
+                $month = substr($lottoId, 2, 2);
+                $yearBE = (int) substr($lottoId, 4, 4);
+                $yearAD = $yearBE > 2400 ? $yearBE - 543 : $yearBE;
+                $dateStr = sprintf('%04d-%02d-%02d', $yearAD, (int) $month, (int) $day);
+
+                LottoData::create([
+                    'lotto_id' => $lottoId,
+                    'url' => $endpoint ?: 'https://www.glo.or.th',
+                    'date_text' => $date ?: $this->formatToThaiDate($dateStr),
+                    'draw_date' => $dateStr,
+                    'is_fetched' => true,
+                ]);
+            }
 
             LottoDetail::updateOrCreate(
                 ['lotto_id' => $lottoId],
@@ -198,7 +215,7 @@ class LottoDetailsFetcherService
             Log::error("Error saving lotto details for ID {$lottoId}: " . $e->getMessage());
             return [
                 'success' => false,
-                'error' => $e->getMessage()
+                'error' => 'ไม่สามารถบันทึกรายละเอียดงวดหวยลงฐานข้อมูลได้ กรุณาลองใหม่อีกครั้ง'
             ];
         }
     }

@@ -116,6 +116,34 @@ watch(
     { deep: true }
 );
 
+const localImagePreview = ref('');
+const copiedProfileLink = ref(false);
+
+const formatThaiDate = (dateStr) => {
+    if (!dateStr) return '-';
+    const parts = String(dateStr).split('-');
+    if (parts.length !== 3) return dateStr;
+    const months = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+    const y = parseInt(parts[0], 10) + 543;
+    const m = months[parseInt(parts[1], 10) - 1] || parts[1];
+    const d = parseInt(parts[2], 10);
+    return `${d} ${m} ${y}`;
+};
+
+const copyProfileLink = async () => {
+    if (!props.source?.id) return;
+    const url = route('sources.show', props.source.id);
+    try {
+        await navigator.clipboard.writeText(url);
+        copiedProfileLink.value = true;
+        setTimeout(() => {
+            copiedProfileLink.value = false;
+        }, 2500);
+    } catch {
+        window.prompt('คัดลอกลิงก์หน้าโปรไฟล์สำนักของคุณ:', url);
+    }
+};
+
 const openCreateProduct = () => {
     productForm.source_id = props.source?.id || '';
     productForm.id = null;
@@ -125,6 +153,7 @@ const openCreateProduct = () => {
     productForm.image_url = '';
     productForm.image_file = null;
     productForm.is_active = true;
+    localImagePreview.value = '';
     productForm.clearErrors();
     isProductModalOpen.value = true;
 };
@@ -137,13 +166,19 @@ const openEditProduct = (p) => {
     productForm.affiliate_url = p.affiliate_url || '';
     productForm.image_url = p.image_url || '';
     productForm.image_file = null;
-    productForm.is_active = p.is_active;
+    productForm.is_active = Boolean(p.is_active);
+    localImagePreview.value = '';
     productForm.clearErrors();
     isProductModalOpen.value = true;
 };
 
 const onProductImageChange = (e) => {
-    productForm.image_file = e.target.files?.[0] || null;
+    const file = e.target.files?.[0] || null;
+    productForm.image_file = file;
+    if (localImagePreview.value) {
+        URL.revokeObjectURL(localImagePreview.value);
+    }
+    localImagePreview.value = file ? URL.createObjectURL(file) : '';
 };
 
 const submitProduct = () => {
@@ -277,6 +312,13 @@ const deleteProduct = (p) => {
                             >
                                 ดูหน้าโปรไฟล์สำนักของคุณ ↗
                             </a>
+                            <button
+                                type="button"
+                                @click="copyProfileLink"
+                                class="px-4 py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white border border-white/30 font-extrabold text-xs sm:text-sm shadow transition"
+                            >
+                                {{ copiedProfileLink ? '✓ คัดลอกลิงก์แล้ว!' : '📋 คัดลอกลิงก์แชร์' }}
+                            </button>
                         </div>
                     </div>
 
@@ -303,6 +345,7 @@ const deleteProduct = (p) => {
                                             required
                                             class="w-full rounded-xl border-gray-300 text-sm font-bold text-gray-900 focus:border-red-500 focus:ring-red-500"
                                         />
+                                        <p v-if="profileForm.errors.name" class="mt-1 text-xs text-red-600 font-semibold">{{ profileForm.errors.name }}</p>
                                     </div>
                                     <div>
                                         <div class="flex items-center justify-between gap-2 mb-1">
@@ -328,6 +371,7 @@ const deleteProduct = (p) => {
                                             placeholder="เช่น เข้ากลุ่มแนวทางฟรี แอด Line: @myline หรือเพจ: อาจารย์ดังพารวย"
                                             class="w-full rounded-xl border-gray-300 text-sm text-gray-900 focus:border-red-500 focus:ring-red-500"
                                         ></textarea>
+                                        <p v-if="profileForm.errors.description" class="mt-1 text-xs text-red-600 font-semibold">{{ profileForm.errors.description }}</p>
                                         <p v-if="!source.is_currently_promoted" class="mt-1.5 text-[11px] text-amber-800 bg-amber-50 p-2 rounded-lg border border-amber-200 leading-relaxed">
                                             💡 คุณสามารถกรอกบันทึกช่องทางติดต่อไว้ก่อนได้ และเมื่ออัปเกรดเป็น <strong>"สำนักแนะนำกรอบทอง"</strong> ข้อความ Line ID / เพจนี้จะแสดงเด่นบนการ์ดและหน้าโปรไฟล์สำนักทันที
                                             <Link :href="route('advertise.index')" class="text-red-600 font-extrabold underline ms-1">ดูแพ็กเกจโปรโมท →</Link>
@@ -367,9 +411,10 @@ const deleteProduct = (p) => {
                                             class="w-full rounded-xl border-gray-300 text-sm font-bold text-gray-900 focus:border-red-500 focus:ring-red-500"
                                         >
                                             <option v-for="d in availableDrawDates" :key="d" :value="d">
-                                                งวดวันที่ {{ d }}
+                                                งวดวันที่ {{ formatThaiDate(d) }}
                                             </option>
                                         </select>
+                                        <p v-if="numberForm.errors.draw_date" class="mt-1 text-xs text-red-600 font-semibold">{{ numberForm.errors.draw_date }}</p>
                                     </div>
 
                                     <div class="grid grid-cols-3 gap-3">
@@ -424,7 +469,7 @@ const deleteProduct = (p) => {
                                             @click="loadNumberToEdit(n)"
                                             class="w-full text-left p-2.5 rounded-xl border border-gray-200 hover:border-red-300 hover:bg-red-50/40 flex items-center justify-between text-xs transition"
                                         >
-                                            <span class="font-bold text-gray-800">งวด {{ n.draw_date }}</span>
+                                            <span class="font-bold text-gray-800">งวด {{ formatThaiDate(n.draw_date) }}</span>
                                             <span class="space-x-2">
                                                 <strong class="text-red-600">2 ตัว: {{ n.two_digit || '-' }}</strong>
                                                 <strong class="text-amber-700">3 ตัว: {{ n.three_digit || '-' }}</strong>
@@ -442,7 +487,7 @@ const deleteProduct = (p) => {
                                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-gray-100">
                                     <div>
                                         <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-extrabold mb-1">
-                                            แสดงผลใน 4 จุดหลัก (หน้าโปรไฟล์สำนัก • หน้าแรก • เบอร์มงคล • ทำนายฝัน)
+                                            แสดงผลใน 4 จุดหลัก (หน้าโปรไฟล์สำนัก • หน้าแรก • เบอร์โทรมงคล • ทำนายฝัน)
                                         </span>
                                         <h3 class="text-lg font-extrabold text-gray-900">
                                             3. ตู้โชว์สินค้าสายมู & วัตถุมงคลของสำนัก ({{ products.length }} รายการ)
@@ -492,7 +537,7 @@ const deleteProduct = (p) => {
                                         </li>
                                         <li class="flex items-start gap-2">
                                             <span class="text-yellow-400 font-bold">✓</span>
-                                            <span><strong>เปิดตู้โชว์ขายวัตถุมงคล / เครื่องรางของสำนักคุณ</strong> แสดงในหน้าโปรไฟล์สำนัก, หน้าแรก, หน้าเบอร์มงคล และหน้าทำนายฝัน</span>
+                                            <span><strong>เปิดตู้โชว์ขายวัตถุมงคล / เครื่องรางของสำนักคุณ</strong> แสดงในหน้าโปรไฟล์สำนัก, หน้าแรก, หน้าเบอร์โทรมงคล และหน้าทำนายฝัน</span>
                                         </li>
                                     </ul>
                                     <div class="pt-2 flex flex-wrap items-center gap-3">
@@ -517,7 +562,7 @@ const deleteProduct = (p) => {
                                         ยังไม่มีสินค้าสายมูของสำนักคุณบนหน้าเว็บ
                                     </div>
                                     <p class="text-xs text-gray-500 max-w-md mx-auto">
-                                        กดปุ่ม "+ เพิ่มสินค้าของสำนัก" เพื่อนำวัตถุมงคล แผ่นทอง หรือเครื่องรางของสำนักคุณขึ้นโปรโมทบนหน้าแรก หน้าวิเคราะห์เบอร์มงคล และหน้าทำนายฝันได้ทันทีครับ
+                                        กดปุ่ม "+ เพิ่มสินค้าของสำนัก" เพื่อนำวัตถุมงคล แผ่นทอง หรือเครื่องรางของสำนักคุณขึ้นโปรโมทบนหน้าแรก หน้าวิเคราะห์เบอร์โทรมงคล และหน้าทำนายฝันได้ทันทีครับ
                                     </p>
                                     <button
                                         type="button"
@@ -559,14 +604,19 @@ const deleteProduct = (p) => {
                                                 <p v-if="p.description" class="text-xs text-gray-600 line-clamp-2">
                                                     {{ p.description }}
                                                 </p>
-                                                <a
-                                                    :href="p.affiliate_url"
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    class="inline-block text-xs text-red-600 font-bold hover:underline truncate max-w-full"
-                                                >
-                                                    ลิงก์ปลายทาง ↗
-                                                </a>
+                                                <div class="flex items-center justify-between gap-2 pt-1">
+                                                    <a
+                                                        :href="p.affiliate_url"
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        class="inline-block text-xs text-red-600 font-bold hover:underline truncate"
+                                                    >
+                                                        ลิงก์ปลายทาง ↗
+                                                    </a>
+                                                    <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-900 border border-amber-200">
+                                                        {{ (p.click_count || 0).toLocaleString() }} คลิก
+                                                    </span>
+                                                </div>
                                             </div>
                                         </div>
 
@@ -624,6 +674,7 @@ const deleteProduct = (p) => {
                             placeholder="เช่น แผ่นทองท้าวเวสสุวรรณ เสริมโชคลาภแก้เคล็ด"
                             class="w-full rounded-xl border-gray-300 text-sm text-gray-900 focus:border-red-500 focus:ring-red-500"
                         />
+                        <p v-if="productForm.errors.title" class="mt-1 text-xs text-red-600 font-semibold">{{ productForm.errors.title }}</p>
                     </div>
 
                     <div>
@@ -659,6 +710,16 @@ const deleteProduct = (p) => {
                                 class="w-full rounded-xl border-gray-300 text-xs text-gray-900"
                             />
                         </div>
+                        <div v-if="localImagePreview || productForm.image_url" class="flex items-center gap-3 pt-1">
+                            <img
+                                :src="localImagePreview || productForm.image_url"
+                                alt="ตัวอย่างรูปสินค้า"
+                                class="w-16 h-16 rounded-xl object-cover border border-amber-300 bg-white shadow-xs"
+                            />
+                            <span class="text-xs font-semibold text-amber-900">ตัวอย่างรูปสินค้าที่จะแสดง</span>
+                        </div>
+                        <p v-if="productForm.errors.image_file" class="text-xs text-red-600 font-semibold">{{ productForm.errors.image_file }}</p>
+                        <p v-if="productForm.errors.image_url" class="text-xs text-red-600 font-semibold">{{ productForm.errors.image_url }}</p>
                     </div>
 
                     <div>
@@ -672,10 +733,22 @@ const deleteProduct = (p) => {
                             placeholder="เช่น https://line.me/ti/p/~@myline หรือลิงก์ Shopee / TikTok"
                             class="w-full rounded-xl border-gray-300 text-sm text-gray-900 focus:border-red-500 focus:ring-red-500"
                         />
+                        <p v-if="productForm.errors.affiliate_url" class="mt-1 text-xs text-red-600 font-semibold">{{ productForm.errors.affiliate_url }}</p>
                         <p class="text-[11px] text-gray-500 mt-1">
-                            เมื่อลูกค้าคลิกที่การ์ดสินค้าบนหน้าเว็บ ระบบจะพาลูกค้าไปยังลิงก์นี้ทันที
+                            เมื่อลูกค้าคลิกที่การ์ดสินค้าบนหน้าเว็บ ระบบจะพาลูกค้าไปยังลิงก์นี้ทันที (หากเป็นสินค้าชิ้นเดียว เช่น เบอร์/ป้าย แนะนำลงแบบหมวดหมู่หรือลิงก์หน้าร้าน)
                         </p>
                     </div>
+
+                    <label class="flex items-center gap-2.5 p-3 rounded-xl bg-gray-50 border border-gray-200 cursor-pointer">
+                        <input
+                            v-model="productForm.is_active"
+                            type="checkbox"
+                            class="rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+                        />
+                        <span class="text-xs font-bold text-gray-800">
+                            เปิดแสดงสินค้านี้บนหน้าเว็บ (ติ๊กออกเพื่อซ่อนชั่วคราวโดยไม่ต้องลบ)
+                        </span>
+                    </label>
 
                     <div class="flex items-center justify-end gap-2 pt-3 border-t border-gray-100">
                         <button

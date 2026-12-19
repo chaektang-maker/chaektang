@@ -62,12 +62,12 @@ const gridPosts = computed(() => {
 
 <template>
     <Head>
-        <title>บทความหวย & คลังความรู้สายมู - แจกตัง | วิเคราะห์สถิติหวย เลขเด็ด ความเชื่อ</title>
+        <title>บทความหวย & คลังความรู้สายมู - จิตตัง | วิเคราะห์สถิติหวย เลขเด็ด ความเชื่อ</title>
         <meta
             name="description"
             content="รวมบทความวิเคราะห์สถิติหวย สลากกินแบ่งรัฐบาล เคล็ดลับเสริมดวงสายมู และแนวทางเลขเด็ดประจำงวด อัปเดตใหม่ทุกสัปดาห์"
         />
-        <meta name="keywords" content="บทความหวย, สถิติหวย, เคล็ดลับสายมู, เลขเด็ดงวดนี้, วิเคราะห์หวย, แจกตัง" />
+        <meta name="keywords" content="บทความหวย, สถิติหวย, เคล็ดลับสายมู, เลขเด็ดงวดนี้, วิเคราะห์หวย, จิตตัง" />
     </Head>
 
     <PublicLayout>
@@ -304,6 +304,7 @@ const gridPosts = computed(() => {
                             ดูเลขเด็ดงวดนี้ →
                         </Link>
                         <Link
+                            v-if="$page.props.siteSettings?.vip_enabled"
                             :href="route('vip-request.create')"
                             class="px-5 py-3 rounded-xl bg-white/15 border border-white text-white font-bold text-sm hover:bg-white/25 transition-all"
                         >

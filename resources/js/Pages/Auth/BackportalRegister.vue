@@ -24,7 +24,7 @@ const submit = () => {
 
 <template>
     <GuestLayout>
-        <Head title="สมัครเปิดบัญชีเจ้าสำนัก & ร้านค้าสายมู - แจกตัง" />
+        <Head title="สมัครเปิดบัญชีเจ้าสำนัก & ร้านค้าสายมู - จิตตัง" />
 
         <div class="w-full max-w-md">
             <div class="text-center mb-6">
@@ -32,7 +32,7 @@ const submit = () => {
                     <span>ลงทะเบียนเจ้าสำนัก & ร้านค้าพาร์ทเนอร์</span>
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-2">
-                    สมัครเปิดสำนักบนเว็บแจกตัง
+                    สมัครเปิดสำนักบนเว็บจิตตัง
                 </h1>
                 <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">
                     สร้างบัญชีเพื่อลงเลขเด็ดประจำงวด แก้ไขช่องทางติดต่อ (Line ID / ชื่อเพจ) และลงสินค้าสายมูของสำนักคุณ
@@ -93,9 +93,9 @@ const submit = () => {
                     <InputError class="mt-1.5" :message="form.errors.name" />
                 </div>
 
-                <!-- 4. เบอร์โทร หรือ อีเมล สำหรับล็อกอิน -->
+                <!-- 4. เบอร์โทรมงคล หรือ อีเมล สำหรับล็อกอิน -->
                 <div>
-                    <InputLabel for="email" value="เบอร์โทรศัพท์มือถือ (10 หลัก) หรือ อีเมล (ใช้ล็อกอิน) *" class="text-gray-800 font-bold" />
+                    <InputLabel for="email" value="เบอร์โทรมงคล (10 หลัก) หรือ อีเมล (ใช้ล็อกอิน) *" class="text-gray-800 font-bold" />
                     <TextInput
                         id="email"
                         type="text"

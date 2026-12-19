@@ -37,7 +37,7 @@ class ProfileUpdateRequest extends FormRequest
                     $str = (string) $value;
                     if (!str_contains($str, '@')) {
                         if (!preg_match('/^0[0-9]{9}$/', $str)) {
-                            $fail('กรุณากรอกเบอร์โทรศัพท์มือถือ 10 หลัก หรืออีเมลให้ถูกต้อง');
+                            $fail('กรุณากรอกเบอร์โทรมงคล 10 หลัก หรืออีเมลให้ถูกต้อง');
                         }
                     } elseif (!filter_var($str, FILTER_VALIDATE_EMAIL)) {
                         $fail('รูปแบบอีเมลไม่ถูกต้อง');

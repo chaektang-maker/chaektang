@@ -262,14 +262,21 @@ const recommendedPackageText = (amount) => {
                     </div>
 
                     <div v-if="requests.links?.length > 3" class="p-4 bg-gray-50 border-t border-gray-100 flex flex-wrap gap-1 justify-end">
-                        <Link
-                            v-for="link in requests.links"
-                            :key="link.label"
-                            :href="link.url || ''"
-                            class="px-3 py-1 rounded border text-sm"
-                            :class="link.active ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-700 border-gray-200'"
-                            v-html="link.label"
-                        />
+                        <template v-for="(link, idx) in requests.links" :key="`${idx}-${link.label}`">
+                            <Link
+                                v-if="link.url"
+                                :href="link.url"
+                                preserve-scroll
+                                class="px-3 py-1 rounded border text-sm transition"
+                                :class="link.active ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'"
+                                v-html="link.label"
+                            />
+                            <span
+                                v-else
+                                class="px-3 py-1 rounded border text-sm bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed select-none"
+                                v-html="link.label"
+                            />
+                        </template>
                     </div>
                 </div>
             </div>

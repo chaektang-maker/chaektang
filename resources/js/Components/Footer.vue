@@ -1,49 +1,47 @@
 <script setup>
 import { computed } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
+import BrandLogo from '@/Components/BrandLogo.vue';
 
 const page = usePage();
 const contact = computed(() => page.props.contactInfo || {
-    line_id: '@chaektang',
-    line_url: 'https://line.me/ti/p/~@chaektang',
+    line_id: '@jittang',
+    line_url: 'https://line.me/ti/p/~@jittang',
     phone: '083-487-1695',
-    email: 'chaektang@gmail.com',
+    email: 'jittang@gmail.com',
 });
 </script>
 
 <template>
-    <footer class="bg-gray-900 text-gray-300 py-12">
+    <footer class="bg-stone-950 text-stone-300 py-12 border-t border-amber-600/30">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
                 <div>
-                    <div class="flex items-center gap-2 mb-4">
-                        <img
-                            :src="`${route('home').replace(/\/$/, '')}/logo-29012026.jpg`" 
-                            alt="แจกตัง" 
-                            class="h-20 md:h-24 w-auto object-contain"
-                        />
+                    <div class="mb-4">
+                        <BrandLogo dark size="md" />
                     </div>
-                    <p class="text-sm text-gray-400">
-                        รวมเลขเด็ดจากทุกสำนัก หวยย้อนหลัง ตารางคะแนนความแม่นยำ
+                    <p class="text-sm text-stone-400 leading-relaxed">
+                        จิตตัง (Jittang) — นานาจิตตัง รวมศาสตร์มงคล ตรวจหวย เลขชนหลายสำนัก สมุดจดหวยส่วนตัว วิเคราะห์เบอร์โทร ป้ายทะเบียน และบ้านเลขที่มงคลฟรี
                     </p>
                 </div>
-                <!-- <div>
-                    <h3 class="text-white font-semibold mb-4">เกี่ยวกับเรา</h3>
-                    <ul class="space-y-2 text-sm">
-                        <li><a href="#" class="hover:text-white transition-colors">เกี่ยวกับเรา</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors">ทีมงาน</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors">ข่าวสาร</a></li>
-                    </ul>
-                </div> -->
                 <div>
-                    <h3 class="text-white font-semibold mb-4">บริการหลัก</h3>
+                    <h3 class="text-white font-semibold mb-4">หวย & สถิติ</h3>
                     <ul class="space-y-2 text-sm">
-                        <li><Link :href="route('lucky-numbers.index')" class="hover:text-white transition-colors">รวมเลขเด็ดสำนักดัง</Link></li>
-                        <li><Link :href="route('accuracy.index')" class="hover:text-white transition-colors">ตารางจัดอันดับความแม่น</Link></li>
-                        <li><Link :href="route('phone-analyzer.index')" class="hover:text-white transition-colors">วิเคราะห์เบอร์มงคล</Link></li>
-                        <li><Link :href="route('dream-interpretation.index')" class="hover:text-white transition-colors">ตำราทำนายฝัน & เลขมงคล</Link></li>
-                        <li><Link :href="route('statistics.index')" class="hover:text-white transition-colors">สถิติหวยย้อนหลัง</Link></li>
-                        <li><Link :href="route('advertise.index')" class="text-yellow-400 hover:text-yellow-300 font-bold transition-colors">ลงโฆษณา / โปรโมทสำนัก</Link></li>
+                        <li><Link :href="route('lucky-numbers.index')" class="hover:text-amber-300 transition-colors">เลขเด็ด & เลขชนหลายสำนัก</Link></li>
+                        <li><Link :href="route('my-numbers.index')" class="hover:text-amber-300 transition-colors">สมุดจดหวยส่วนตัว (ตรวจอัตโนมัติ)</Link></li>
+                        <li><Link :href="route('results.index')" class="hover:text-amber-300 transition-colors">ตรวจหวยย้อนหลัง</Link></li>
+                        <li><Link :href="route('statistics.index')" class="hover:text-amber-300 transition-colors">สถิติหวยย้อนหลัง</Link></li>
+                        <li><Link :href="route('accuracy.index')" class="hover:text-amber-300 transition-colors">ตารางจัดอันดับความแม่น</Link></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-white font-semibold mb-4">ศาสตร์มงคล & บริการ</h3>
+                    <ul class="space-y-2 text-sm">
+                        <li><Link :href="route('phone-analyzer.index')" class="hover:text-amber-300 transition-colors">วิเคราะห์เบอร์โทรมงคล</Link></li>
+                        <li><Link :href="route('license-plate-analyzer.index')" class="hover:text-amber-300 transition-colors">วิเคราะห์ป้ายทะเบียนมงคล</Link></li>
+                        <li><Link :href="route('house-number-analyzer.index')" class="hover:text-amber-300 transition-colors">วิเคราะห์บ้านเลขที่มงคล</Link></li>
+                        <li><Link :href="route('dream-interpretation.index')" class="hover:text-amber-300 transition-colors">ตำราทำนายฝัน & เลขมงคล</Link></li>
+                        <li><Link :href="route('advertise.index')" class="text-amber-400 hover:text-amber-300 font-bold transition-colors">ลงโฆษณา / สปอนเซอร์</Link></li>
                     </ul>
                 </div>
                 <div>
@@ -59,14 +57,14 @@ const contact = computed(() => page.props.contactInfo || {
                     </ul>
                 </div>
             </div>
-            <div class="border-t border-gray-800 mt-8 pt-8 text-xs text-gray-400 space-y-3">
-                <div class="bg-gray-800/70 rounded-xl p-4 border border-gray-700/80 text-gray-300 leading-relaxed">
-                    <strong class="text-yellow-400">ข้อตกลงและคำเตือน (Disclaimer):</strong>
-                    เว็บไซต์ chaektang.com จัดทำขึ้นเพื่อให้บริการตรวจผลสลากกินแบ่งรัฐบาล ประมวลผลสถิติย้อนหลัง และรวบรวมแนวทางตัวเลขเชิงสถิติเท่านั้น
+            <div class="border-t border-stone-800 mt-8 pt-8 text-xs text-stone-400 space-y-3">
+                <div class="bg-stone-900/80 rounded-xl p-4 border border-stone-800 text-stone-300 leading-relaxed">
+                    <strong class="text-amber-400">ข้อตกลงและคำเตือน (Disclaimer):</strong>
+                    เว็บไซต์ jittang.com (จิตตัง) จัดทำขึ้นเพื่อให้บริการตรวจผลสลากกินแบ่งรัฐบาล ประมวลผลสถิติย้อนหลัง และนำเสนอศาสตร์เลขมงคลเพื่อความบันเทิงและเป็นแนวทางประกอบการตัดสินใจเท่านั้น
                     <strong>ทางเว็บไซต์ไม่มีระบบรับแทงหวย และไม่สนับสนุนการพนันหรือสิ่งผิดกฎหมายทุกชนิด</strong>
-                    ข้อมูลตัวเลขและการวิเคราะห์ทั้งหมดเป็นเพียงแนวทางทางสถิติและความเชื่อส่วนบุคคล โปรดใช้วิจารณญาณในการรับชม
+                    ข้อมูลตัวเลขและคำทำนายทั้งหมดเป็นความเชื่อส่วนบุคคล (นานาจิตตัง) โปรดใช้วิจารณญาณในการรับชม
                 </div>
-                <p class="text-center text-sm">&copy; 2026 chaektang.com สงวนลิขสิทธิ์</p>
+                <p class="text-center text-sm">&copy; {{ new Date().getFullYear() }} จิตตัง (jittang.com) สงวนลิขสิทธิ์</p>
             </div>
         </div>
     </footer>

@@ -160,7 +160,8 @@ const runFetchBatchLottoDetails = async () => {
 };
 
 const runFetchSingleLottoDetail = async (overrideLottoId = null) => {
-    const lottoId = (overrideLottoId || singleLottoIdInput.value || '').trim();
+    const resolvedId = typeof overrideLottoId === 'string' ? overrideLottoId : singleLottoIdInput.value;
+    const lottoId = String(resolvedId || '').trim();
     if (!lottoId) {
         showAlert('กรุณากรอก Lotto ID ให้ถูกต้อง', 'error');
         return;
@@ -348,7 +349,7 @@ const syncAllAccuracy = () => {
                             <div class="space-y-2">
                                 <div class="flex flex-col gap-2">
                                     <TextInput v-model="singleLottoIdInput" type="text" class="w-full text-center" placeholder="Lotto ID (เช่น 16082566)" :disabled="isScraping" />
-                                    <PrimaryButton :disabled="isScraping" class="w-full justify-center bg-emerald-600 hover:bg-emerald-700" @click="runFetchSingleLottoDetail">
+                                    <PrimaryButton :disabled="isScraping" class="w-full justify-center bg-emerald-600 hover:bg-emerald-700" @click="runFetchSingleLottoDetail()">
                                         ดึงรายละเอียดรายงวด
                                     </PrimaryButton>
                                 </div>
@@ -453,16 +454,23 @@ const syncAllAccuracy = () => {
                             แสดงรายการ {{ lottoData?.from || 0 }} - {{ lottoData?.to || 0 }} จากทั้งหมด {{ lottoData?.total }} รายการ
                         </div>
                         <div class="flex flex-wrap gap-1">
-                            <Link
-                                v-for="link in lottoData?.links"
-                                :key="link.label"
-                                :href="link.url || ''"
-                                class="px-3 py-1 rounded border text-sm transition duration-150"
-                                :class="link.active 
-                                    ? 'bg-gray-900 text-white border-gray-900 font-medium' 
-                                    : (link.url ? 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50' : 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed')"
-                                v-html="link.label"
-                            />
+                            <template v-for="(link, idx) in lottoData?.links" :key="`${idx}-${link.label}`">
+                                <Link
+                                    v-if="link.url"
+                                    :href="link.url"
+                                    preserve-scroll
+                                    class="px-3 py-1 rounded border text-sm transition duration-150"
+                                    :class="link.active
+                                        ? 'bg-gray-900 text-white border-gray-900 font-medium'
+                                        : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'"
+                                    v-html="link.label"
+                                />
+                                <span
+                                    v-else
+                                    class="px-3 py-1 rounded border text-sm bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed select-none"
+                                    v-html="link.label"
+                                />
+                            </template>
                         </div>
                     </div>
                 </div>

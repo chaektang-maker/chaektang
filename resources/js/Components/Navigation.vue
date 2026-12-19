@@ -1,6 +1,7 @@
 <script setup>
 import { Link, usePage, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
+import BrandLogo from '@/Components/BrandLogo.vue';
 
 const page = usePage();
 const mobileMenuOpen = ref(false);
@@ -29,25 +30,14 @@ defineProps({
     <nav class="fixed top-0 left-0 right-0 z-50 bg-white shadow-md">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-20">
-                <!-- Logo และชื่อบริษัท -->
-                <Link :href="route('home')" class="flex items-center gap-2">
-                    <div class="text-2xl font-extrabold">
-                       <!-- <span class="text-red-600">แจก</span><span class="text-gray-800">ตัง</span>-->
-                                        <!-- Logo และชื่อบริษัท -->
-                    <img 
-                        :src="`${route('home').replace(/\/$/, '')}/logo-29012026.jpg`" 
-                        alt="แจกตัง" 
-                        class="h-16 md:h-20 w-auto object-contain"
-                    />
-                    </div>
-                    <div class="text-2xl font-extrabold">
-                        <span class="text-red-600">แจก</span><span class="text-gray-800">ตังค์</span>
-                    </div>
+                <!-- Logo และชื่อแบรนด์ จิตตัง -->
+                <Link :href="route('home')" class="flex items-center shrink-0">
+                    <BrandLogo size="md" />
                 </Link>
                 
-                <!-- เมนูกลาง (แบ่งเป็น 2 แถว แถวละสูงสุด 6 เมนู เพื่อไม่ให้เบียดหรือทับกัน) -->
+                <!-- เมนูกลาง (แบ่งเป็น 2 แถวสมดุล แถวละ 6 เมนูเท่ากัน) -->
                 <div class="hidden lg:flex flex-col items-center justify-center gap-1.5 whitespace-nowrap">
-                    <!-- แถวที่ 1: 6 เมนูหลัก (หวย & สถิติ) -->
+                    <!-- แถวที่ 1: 6 เมนูหลัก (หวย & คอนเทนต์) -->
                     <div class="flex items-center justify-center gap-3 xl:gap-5">
                         <Link
                             :href="route('home')"
@@ -57,32 +47,25 @@ defineProps({
                             หน้าแรก
                         </Link>
                         <Link
-                            :href="route('results.index')"
-                            :class="route().current('results.*') ? 'text-red-600 font-bold bg-red-50' : 'text-gray-700 hover:text-red-600 hover:bg-gray-50 font-medium'"
-                            class="px-2.5 py-1 rounded-md transition-colors text-sm"
-                        >
-                            ตรวจหวยย้อนหลัง
-                        </Link>
-                        <Link
                             :href="route('lucky-numbers.index')"
-                            :class="route().current('lucky-numbers.*') ? 'text-red-600 font-bold bg-red-50' : 'text-gray-700 hover:text-red-600 hover:bg-gray-50 font-medium'"
+                            :class="route().current('lucky-numbers.*') || route().current('accuracy.*') || route().current('vote.*') || route().current('sources.*') ? 'text-red-600 font-bold bg-red-50' : 'text-gray-700 hover:text-red-600 hover:bg-gray-50 font-medium'"
                             class="px-2.5 py-1 rounded-md transition-colors text-sm"
                         >
                             เลขเด็ด
                         </Link>
                         <Link
-                            :href="route('accuracy.index')"
-                            :class="route().current('accuracy.*') ? 'text-red-600 font-bold bg-red-50' : 'text-gray-700 hover:text-red-600 hover:bg-gray-50 font-medium'"
+                            :href="route('guru-board.index')"
+                            :class="route().current('guru-board.*') ? 'text-red-600 font-bold bg-red-50' : 'text-gray-700 hover:text-red-600 hover:bg-gray-50 font-medium'"
                             class="px-2.5 py-1 rounded-md transition-colors text-sm"
                         >
-                            ตารางความแม่น
+                            กระดานเซียน
                         </Link>
                         <Link
-                            :href="route('vote.leaderboard')"
-                            :class="route().current('vote.*') ? 'text-red-600 font-bold bg-red-50' : 'text-gray-700 hover:text-red-600 hover:bg-gray-50 font-medium'"
+                            :href="route('results.index')"
+                            :class="route().current('results.*') ? 'text-red-600 font-bold bg-red-50' : 'text-gray-700 hover:text-red-600 hover:bg-gray-50 font-medium'"
                             class="px-2.5 py-1 rounded-md transition-colors text-sm"
                         >
-                            คะแนนโหวต
+                            ตรวจหวยย้อนหลัง
                         </Link>
                         <Link
                             :href="route('statistics.index')"
@@ -91,10 +74,31 @@ defineProps({
                         >
                             สถิติหวย
                         </Link>
+                        <Link
+                            :href="route('my-numbers.index')"
+                            :class="route().current('my-numbers.*') ? 'text-red-600 font-bold bg-red-50' : 'text-gray-700 hover:text-red-600 hover:bg-gray-50 font-medium'"
+                            class="px-2.5 py-1 rounded-md transition-colors text-sm"
+                        >
+                            สมุดจดหวย
+                        </Link>
+                        <Link
+                            :href="route('blog.index')"
+                            :class="route().current('blog.*') ? 'text-red-600 font-bold bg-red-50' : 'text-gray-700 hover:text-red-600 hover:bg-gray-50 font-medium'"
+                            class="px-2.5 py-1 rounded-md transition-colors text-sm"
+                        >
+                            บทความ
+                        </Link>
                     </div>
 
-                    <!-- แถวที่ 2: 6 เมนูวิเคราะห์สายมู & คอนเทนต์ -->
+                    <!-- แถวที่ 2: 7 เมนูวิเคราะห์สายมู & ลงโฆษณา -->
                     <div class="flex items-center justify-center gap-3 xl:gap-5 border-t border-gray-100 pt-1">
+                        <Link
+                            :href="route('personal-lucky.index')"
+                            :class="route().current('personal-lucky.*') ? 'text-red-600 font-bold bg-red-50' : 'text-amber-800 hover:text-red-600 hover:bg-amber-50 font-bold'"
+                            class="px-2.5 py-0.5 rounded-md transition-colors text-sm"
+                        >
+                            เลขมงคลส่วนตัว
+                        </Link>
                         <Link
                             :href="route('lotto-analyzer.index')"
                             :class="route().current('lotto-analyzer.*') ? 'text-red-600 font-bold bg-red-50' : 'text-gray-700 hover:text-red-600 hover:bg-gray-50 font-medium'"
@@ -107,7 +111,21 @@ defineProps({
                             :class="route().current('phone-analyzer.*') ? 'text-red-600 font-bold bg-red-50' : 'text-gray-700 hover:text-red-600 hover:bg-gray-50 font-medium'"
                             class="px-2.5 py-0.5 rounded-md transition-colors text-sm"
                         >
-                            เบอร์มงคล
+                            เบอร์โทรมงคล
+                        </Link>
+                        <Link
+                            :href="route('license-plate-analyzer.index')"
+                            :class="route().current('license-plate-analyzer.*') ? 'text-red-600 font-bold bg-red-50' : 'text-gray-700 hover:text-red-600 hover:bg-gray-50 font-medium'"
+                            class="px-2.5 py-0.5 rounded-md transition-colors text-sm"
+                        >
+                            ป้ายทะเบียนมงคล
+                        </Link>
+                        <Link
+                            :href="route('house-number-analyzer.index')"
+                            :class="route().current('house-number-analyzer.*') ? 'text-red-600 font-bold bg-red-50' : 'text-gray-700 hover:text-red-600 hover:bg-gray-50 font-medium'"
+                            class="px-2.5 py-0.5 rounded-md transition-colors text-sm"
+                        >
+                            บ้านเลขที่มงคล
                         </Link>
                         <Link
                             :href="route('dream-interpretation.index')"
@@ -115,20 +133,6 @@ defineProps({
                             class="px-2.5 py-0.5 rounded-md transition-colors text-sm"
                         >
                             ทำนายฝัน
-                        </Link>
-                        <Link
-                            :href="route('undrawn-first-prizes.index')"
-                            :class="route().current('undrawn-first-prizes.*') ? 'text-red-600 font-bold bg-red-50' : 'text-gray-700 hover:text-red-600 hover:bg-gray-50 font-medium'"
-                            class="px-2.5 py-0.5 rounded-md transition-colors text-sm"
-                        >
-                            เลขยังไม่เคยออก
-                        </Link>
-                        <Link
-                            :href="route('blog.index')"
-                            :class="route().current('blog.*') ? 'text-red-600 font-bold bg-red-50' : 'text-gray-700 hover:text-red-600 hover:bg-gray-50 font-medium'"
-                            class="px-2.5 py-0.5 rounded-md transition-colors text-sm"
-                        >
-                            บทความ
                         </Link>
                         <Link
                             :href="route('advertise.index')"
@@ -145,6 +149,7 @@ defineProps({
                     <!-- บล็อก auth แสดงบน PC เท่านั้น (มือถือใช้เมนู dropdown ด้านล่าง) -->
                     <div class="hidden lg:flex items-center gap-2 xl:gap-3">
                         <template v-if="page.props.auth?.customer">
+                            <template v-if="page.props.siteSettings?.vip_enabled">
                             <Link
                                 v-if="!page.props.auth.customer.is_vip"
                                 :href="route('vip-request.create')"
@@ -177,6 +182,7 @@ defineProps({
                                 <span>VIP ({{ page.props.auth.customer.vip_days_left }} วัน)</span>
                                 <span v-if="page.props.auth.customer.vip_days_left <= 3" class="underline ml-0.5">ต่ออายุ</span>
                             </Link>
+                            </template>
                             <span class="px-2 text-gray-700 font-medium text-sm max-w-[120px] truncate">
                                 {{ page.props.auth.customer.name }}
                             </span>
@@ -208,6 +214,7 @@ defineProps({
                         </template>
                         <template v-else>
                             <Link
+                                v-if="page.props.siteSettings?.vip_enabled"
                                 :href="route('vip-request.create')"
                                 class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-gradient-to-r from-amber-400 to-yellow-500 text-gray-900 hover:from-amber-500 hover:to-yellow-600 transition-all font-extrabold text-xs xl:text-sm shadow-sm"
                             >
@@ -257,29 +264,35 @@ defineProps({
                 <Link :href="route('results.index')" class="block text-gray-700 hover:text-red-600 transition-colors font-medium text-sm py-2">
                     ตรวจผลรางวัลย้อนหลัง
                 </Link>
+                <Link :href="route('my-numbers.index')" class="block text-red-700 hover:text-red-800 transition-colors font-bold text-sm py-2">
+                    📓 สมุดจดหวยส่วนตัว (ตรวจอัตโนมัติ)
+                </Link>
                 <Link :href="route('lucky-numbers.index')" class="block text-gray-700 hover:text-red-600 transition-colors font-medium text-sm py-2">
                     เลขเด็ด
                 </Link>
-                <Link :href="route('accuracy.index')" class="block text-gray-700 hover:text-red-600 transition-colors font-medium text-sm py-2">
-                    ตารางความแม่น
-                </Link>
-                <Link :href="route('vote.leaderboard')" class="block text-gray-700 hover:text-red-600 transition-colors font-medium text-sm py-2">
-                    คะแนนโหวต
+                <Link :href="route('guru-board.index')" class="block text-amber-800 hover:text-red-600 transition-colors font-bold text-sm py-2">
+                    🏆 กระดานเซียนประจำเว็บ (ส่งเลขฟรี)
                 </Link>
                 <Link :href="route('statistics.index')" class="block text-gray-700 hover:text-red-600 transition-colors font-medium text-sm py-2">
                     สถิติหวย
+                </Link>
+                <Link :href="route('personal-lucky.index')" class="block text-amber-800 hover:text-red-600 transition-colors font-bold text-sm py-2">
+                    ✨ สรุปเลขมงคลส่วนตัวประจำงวด
                 </Link>
                 <Link :href="route('lotto-analyzer.index')" class="block text-gray-700 hover:text-red-600 transition-colors font-medium text-sm py-2">
                     วิเคราะห์เลขนำโชค
                 </Link>
                 <Link :href="route('phone-analyzer.index')" class="block text-gray-700 hover:text-red-600 transition-colors font-medium text-sm py-2">
-                    วิเคราะห์เบอร์มงคล
+                    วิเคราะห์เบอร์โทรมงคล
+                </Link>
+                <Link :href="route('license-plate-analyzer.index')" class="block text-gray-700 hover:text-red-600 transition-colors font-medium text-sm py-2">
+                    วิเคราะห์ป้ายทะเบียนมงคล
+                </Link>
+                <Link :href="route('house-number-analyzer.index')" class="block text-gray-700 hover:text-red-600 transition-colors font-medium text-sm py-2">
+                    วิเคราะห์บ้านเลขที่มงคล
                 </Link>
                 <Link :href="route('dream-interpretation.index')" class="block text-gray-700 hover:text-red-600 transition-colors font-medium text-sm py-2">
                     ทำนายฝัน
-                </Link>
-                <Link :href="route('undrawn-first-prizes.index')" class="block text-gray-700 hover:text-red-600 transition-colors font-medium text-sm py-2">
-                    รางวัลที่ 1 ที่ยังไม่เคยออก
                 </Link>
                 <Link :href="route('blog.index')" class="block text-gray-700 hover:text-red-600 transition-colors font-medium text-sm py-2">
                     บทความ
@@ -291,13 +304,14 @@ defineProps({
                     <div class="flex items-center justify-between py-2">
                         <span class="text-gray-800 font-bold text-sm">{{ page.props.auth.customer.name }}</span>
                         <Link
-                            v-if="page.props.auth.customer.is_vip"
+                            v-if="page.props.siteSettings?.vip_enabled && page.props.auth.customer.is_vip"
                             :href="route('vip-request.create')"
                             class="inline-flex items-center gap-1 px-3 py-1 text-xs font-bold rounded-full bg-amber-100 text-amber-900 border border-amber-300"
                         >
                             VIP (เหลือ {{ page.props.auth.customer.vip_days_left }} วัน)
                         </Link>
                     </div>
+                    <template v-if="page.props.siteSettings?.vip_enabled">
                     <Link
                         v-if="!page.props.auth.customer.is_vip"
                         :href="route('vip-request.create')"
@@ -312,6 +326,7 @@ defineProps({
                     >
                         VIP ใกล้หมดอายุ กดเพื่อต่ออายุล่วงหน้า →
                     </Link>
+                    </template>
                     <button type="button" @click="logout" class="block w-full text-left text-gray-700 hover:text-red-600 transition-colors font-medium text-sm py-2">
                         ออกจากระบบ
                     </button>
@@ -330,6 +345,7 @@ defineProps({
                 </div>
                 <div v-else class="pt-4 border-t border-gray-200 space-y-2">
                     <Link
+                        v-if="page.props.siteSettings?.vip_enabled"
                         :href="route('vip-request.create')"
                         class="block px-4 py-2.5 bg-gradient-to-r from-amber-400 to-yellow-500 text-gray-900 rounded-md font-extrabold text-sm text-center shadow-sm"
                     >

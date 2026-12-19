@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1c1917"/>
+      <stop offset="50%" stop-color="#450a0a"/>
+      <stop offset="100%" stop-color="#0c0a09"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="16" y1="16" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bg)" stroke="url(#gold)" stroke-width="5"/>
+  <rect x="14" y="14" width="100" height="100" rx="20" fill="none" stroke="url(#gold)" stroke-width="1.5" stroke-opacity="0.5"/>
+  <!-- Sacred 8-point subtle star accent -->
+  <path d="M64 20 L68 30 L64 34 L60 30 Z" fill="url(#gold)" opacity="0.85"/>
+  <path d="M64 108 L68 98 L64 94 L60 98 Z" fill="url(#gold)" opacity="0.85"/>
+  <!-- Thai letter จ stylized -->
+  <text x="64" y="83" text-anchor="middle" font-family="'Noto Sans Thai', 'Sarabun', sans-serif" font-size="60" font-weight="800" fill="url(#gold)">จ</text>
+</svg>

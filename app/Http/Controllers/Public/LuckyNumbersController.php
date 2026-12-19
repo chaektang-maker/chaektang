@@ -58,8 +58,7 @@ class LuckyNumbersController extends Controller
             $drawDate = count($availableDrawDates) > 0 ? $availableDrawDates[0]['value'] : now()->toDateString();
         }
 
-        $canViewVip = ($request->user('customer') && $request->user('customer')->isVip())
-            || ($request->user('web') && $request->user('web')->isAdmin());
+        $canViewVip = \App\Services\SiteSettingService::canUserViewVip($request);
 
         $filterSourceId = $request->integer('source_id') ?: null;
         $selectedSource = $filterSourceId
@@ -152,9 +151,11 @@ class LuckyNumbersController extends Controller
             $remainingVotes = max(0, 3 - $usedVotes);
         }
 
-        // เพิ่มข้อมูล vote count, สถานะโปรโมท และซ่อนเลข 2 ตัว / 3 ตัวในฝั่ง Backend สำหรับผู้ที่ไม่ได้เป็น VIP
+        $trackBySource = collect($trackRanking['track_records'] ?? [])->keyBy('source_id');
+
+        // เพิ่มข้อมูล vote count, สถานะโปรโมท, สถิติโปร่งใส และซ่อนเลข 2 ตัว / 3 ตัวในฝั่ง Backend สำหรับผู้ที่ไม่ได้เป็น VIP
         // (ยกเว้นสำนักที่กำลังโปรโมทสปอนเซอร์ จะเปิดเลขให้เห็นครบ 100% เพื่อความคุ้มค่าของสปอนเซอร์)
-        $numbers->getCollection()->transform(function ($number) use ($voteCounts, $vipSourceIds, $canViewVip, $newViewedIds) {
+        $numbers->getCollection()->transform(function ($number) use ($voteCounts, $vipSourceIds, $canViewVip, $newViewedIds, $trackBySource) {
             $number->vote_count = $voteCounts[$number->source_id] ?? 0;
             if ($number->source && in_array($number->source_id, $newViewedIds, true)) {
                 $number->source->view_count = (int) ($number->source->view_count ?? 0) + 1;
@@ -162,6 +163,15 @@ class LuckyNumbersController extends Controller
             $number->is_currently_promoted = $number->source ? $number->source->isCurrentlyPromoted() : false;
             $number->is_vip_source = !$number->is_currently_promoted && in_array($number->source_id, $vipSourceIds, true);
             $number->is_vip_locked = $number->is_vip_source && !$canViewVip;
+
+            $tr = $trackBySource->get($number->source_id);
+            $number->track_record = $tr ? [
+                'draws_direct' => (int) ($tr['draws_direct'] ?? 0),
+                'draws_reverse' => (int) ($tr['draws_reverse'] ?? 0),
+                'last_draws_count' => (int) ($tr['last_10_draws_count'] ?? 0),
+                'consecutive_direct_draws' => (int) ($tr['consecutive_direct_draws'] ?? 0),
+                'is_recommended' => (bool) ($tr['is_recommended'] ?? false),
+            ] : null;
 
             if ($number->is_vip_locked) {
                 $number->two_digit = '••';
@@ -197,6 +207,10 @@ class LuckyNumbersController extends Controller
             })
             ->toArray();
 
+        // สรุปเลขชนหลายสำนักประจำงวด (2 ตัว, 3 ตัว, เลขวิ่ง พร้อมรายชื่อสำนักที่ให้ตรงกัน)
+        $consensusNumbers = app(\App\Services\ConsensusNumberService::class)
+            ->getConsensusForDraw($drawDate, $canViewVip, 10);
+
         // ส่งเป็น array ของ { value, label } ให้ front เลือกงวดได้
         return Inertia::render('LuckyNumbers/Index', [
             'filters' => [
@@ -211,6 +225,7 @@ class LuckyNumbersController extends Controller
             'availableDrawDates' => $availableDrawDates,
             'numbers' => $numbers,
             'hotNumbers' => $hotNumbers,
+            'consensusNumbers' => $consensusNumbers,
             'canViewVip' => $canViewVip,
             'voteStatus' => [
                 'is_logged_in' => $isVoterLoggedIn,

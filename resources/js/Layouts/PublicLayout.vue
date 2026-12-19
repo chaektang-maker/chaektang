@@ -26,6 +26,7 @@ const customer = computed(() => page.props.auth?.customer || null);
 // 2. ยังไม่ได้ส่งสลิปรออนุมัติอยู่ (has_pending_vip_request === false)
 // 3. ไม่ได้อยู่หน้า /request-vip อยู่แล้ว
 const showVipRetentionBanner = computed(() => {
+    if (!page.props.siteSettings?.vip_enabled) return false;
     if (dismissedRetentionBanner.value) return false;
     const c = customer.value;
     if (!c || c.has_pending_vip_request) return false;

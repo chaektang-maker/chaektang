@@ -255,7 +255,7 @@ const submit = () => {
 </script>
 
 <template>
-    <Head title="สมัครสมาชิก VIP - แจกตัง" />
+    <Head title="สมัครสมาชิก VIP - จิตตัง" />
     <PublicLayout :can-login="canLogin" :can-register="canRegister">
         <section class="py-10 bg-gray-50 min-h-screen">
             <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
@@ -304,7 +304,7 @@ const submit = () => {
                                 </svg>
                                 <span>สิทธิพิเศษระดับ VIP</span>
                             </span>
-                            <h1 class="text-2xl md:text-3xl font-bold mb-2">สมัครสมาชิก VIP แจกตัง</h1>
+                            <h1 class="text-2xl md:text-3xl font-bold mb-2">สมัครสมาชิก VIP จิตตัง</h1>
                             <p class="text-red-100 text-sm md:text-base">
                                 ปลดล็อกเลขเด็ดสำนักแม่นยำสูงสุด เลขมาแรงอันดับ 1 และชุดเลขฝัน 3 ตัวตรงพร้อมเทียบเลขชนสำนักดัง
                             </p>
@@ -533,7 +533,7 @@ const submit = () => {
                             </div>
                             <div>
                                 <div class="text-xs text-gray-500">ชื่อบัญชี</div>
-                                <div class="font-semibold text-gray-800">{{ paymentConfig?.account_name || 'แจกตังค์ (Chaektang Official)' }}</div>
+                                <div class="font-semibold text-gray-800">{{ paymentConfig?.account_name || 'จิตตัง (Chaektang Official)' }}</div>
                             </div>
                         </div>
 

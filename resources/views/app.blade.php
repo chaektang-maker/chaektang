@@ -4,12 +4,12 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <title inertia>{{ config('app.name', 'แจกตัง') }}</title>
+        <title inertia>{{ config('app.name', 'จิตตัง') }}</title>
 
         <!-- SEO Meta Tags -->
-        <meta name="description" content="แจกตัง - ระบบตรวจหวยออนไลน์ ตรวจผลสลากกินแบ่งรัฐบาล หวยเลขเด็ด เลขเด็ด สถิติหวยย้อนหลัง ตารางคะแนนความแม่นยำ ตรวจหวยง่าย รวดเร็ว ปลอดภัย">
-        <meta name="keywords" content="ตรวจหวย, ผลหวย, สลากกินแบ่ง, หวยเลขเด็ด, เลขเด็ด, สถิติหวย, ตารางคะแนน, ตรวจผลรางวัล, หวยออนไลน์, แจกตัง">
-        <meta name="author" content="แจกตัง">
+        <meta name="description" content="จิตตัง (Jittang) - ศาสตร์มงคล เลขเด็ด ตรวจผลสลากกินแบ่งรัฐบาล วิเคราะห์เบอร์โทรมงคล ป้ายทะเบียนมงคล บ้านเลขที่มงคล ทำนายฝัน และสมุดจดหวยส่วนตัวฟรี">
+        <meta name="keywords" content="จิตตัง, jittang, ตรวจหวย, ผลหวย, เลขเด็ด, เลขชนหลายสำนัก, วิเคราะห์เบอร์โทรมงคล, ป้ายทะเบียนมงคล, บ้านเลขที่มงคล, ทำนายฝัน, สถิติหวย">
+        <meta name="author" content="จิตตัง (Jittang)">
         <meta name="robots" content="index, follow">
         <meta name="language" content="Thai">
         <meta name="revisit-after" content="1 days">
@@ -17,22 +17,22 @@
         <!-- Open Graph / Facebook -->
         <meta property="og:type" content="website">
         <meta property="og:url" content="{{ config('app.url') }}">
-        <meta property="og:title" content="แจกตัง - ตรวจหวย">
-        <meta property="og:description" content="ตรวจหวยออนไลน์ ตรวจผลสลากกินแบ่งรัฐบาล หวยเลขเด็ด เลขเด็ด สถิติหวยย้อนหลัง ตารางคะแนนความแม่นยำ">
-        <meta property="og:image" content="{{ config('app.url') }}/logo-29012026.jpg">
+        <meta property="og:title" content="จิตตัง (Jittang) - ตรวจหวย เลขเด็ด & ศาสตร์มงคลครบวงจร">
+        <meta property="og:description" content="ตรวจหวยออนไลน์ เลขชนหลายสำนัก สมุดจดหวยตรวจอัตโนมัติ วิเคราะห์เบอร์โทรมงคล ป้ายทะเบียนมงคล บ้านเลขที่มงคล และทำนายฝันฟรี">
+        <meta property="og:image" content="{{ config('app.url') }}/jittang-logo.svg">
         <meta property="og:image:width" content="1200">
         <meta property="og:image:height" content="630">
-        <meta property="og:image:alt" content="แจกตัง - Logo">
+        <meta property="og:image:alt" content="จิตตัง (Jittang) - Logo">
         <meta property="og:locale" content="th_TH">
-        <meta property="og:site_name" content="{{ config('app.name', 'แจกตัง') }}">
+        <meta property="og:site_name" content="{{ config('app.name', 'จิตตัง') }}">
         
         <!-- Twitter -->
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:url" content="{{ config('app.url') }}">
-        <meta name="twitter:title" content="{{ config('app.name', 'แจกตัง') }} - ระบบตรวจหวยออนไลน์">
-        <meta name="twitter:description" content="ตรวจหวยออนไลน์ ตรวจผลสลากกินแบ่งรัฐบาล หวยเลขเด็ด เลขเด็ด สถิติหวยย้อนหลัง">
-        <meta name="twitter:image" content="{{ config('app.url') }}/logo-29012026.jpg">
-        <meta name="twitter:image:alt" content="แจกตัง - Logo">
+        <meta name="twitter:title" content="{{ config('app.name', 'จิตตัง') }} - ตรวจหวย เลขเด็ด & ศาสตร์มงคล">
+        <meta name="twitter:description" content="ตรวจหวยออนไลน์ เลขชนหลายสำนัก วิเคราะห์เบอร์โทรมงคล ป้ายทะเบียนมงคล บ้านเลขที่มงคล และทำนายฝันฟรี">
+        <meta name="twitter:image" content="{{ config('app.url') }}/jittang-logo.svg">
+        <meta name="twitter:image:alt" content="จิตตัง (Jittang) - Logo">
         
         <!-- Canonical URL -->
         <link rel="canonical" href="{{ config('app.url') }}{{ request()->getPathInfo() }}">
@@ -42,27 +42,25 @@
         {!! json_encode([
             '@context' => 'https://schema.org',
             '@type' => 'WebSite',
-            'name' => config('app.name', 'แจกตัง'),
-            'alternateName' => 'แจกตัง',
+            'name' => config('app.name', 'จิตตัง'),
+            'alternateName' => ['จิตตัง', 'Jittang', 'jittang.com'],
             'url' => config('app.url'),
-            'description' => 'ระบบตรวจหวยออนไลน์ ตรวจผลสลากกินแบ่งรัฐบาล หวยเลขเด็ด เลขเด็ด สถิติหวยย้อนหลัง ตารางคะแนนความแม่นยำ',
+            'description' => 'จิตตัง (Jittang) - ตรวจหวยออนไลน์ เลขชนหลายสำนัก วิเคราะห์เบอร์โทรมงคล ป้ายทะเบียนมงคล บ้านเลขที่มงคล และทำนายฝันฟรี',
             'potentialAction' => [
                 '@type' => 'SearchAction',
-                'target' => config('app.url') . '/search?q={search_term_string}',
+                'target' => config('app.url') . '/dream-interpretation?q={search_term_string}',
                 'query-input' => 'required name=search_term_string',
             ],
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}
         </script>
         
         <!-- Favicon -->
+        <link rel="icon" type="image/svg+xml" href="{{ asset('jittang-logo.svg') }}">
         <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
-        <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon.png') }}">
         <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon.png') }}">
-        <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('logo-29012026.jpg') }}">
-        <link rel="icon" type="image/png" sizes="512x512" href="{{ asset('logo-29012026.jpg') }}">
-        <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('logo-29012026.jpg') }}">
+        <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('jittang-logo.svg') }}">
         <link rel="manifest" href="{{ asset('manifest.json') }}">
-        <meta name="theme-color" content="#dc2626">
+        <meta name="theme-color" content="#1c1917">
 
         <!-- Google Analytics -->
         @include('partials.google-analytics')

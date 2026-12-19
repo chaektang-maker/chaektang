@@ -21,9 +21,9 @@ defineProps({
 
 <template>
     <Head>
-        <title>{{ post.meta_title }} - แจกตัง</title>
+        <title>{{ post.meta_title }} - จิตตัง</title>
         <meta name="description" :content="post.meta_description" />
-        <meta property="og:title" :content="post.meta_title + ' - แจกตัง'" />
+        <meta property="og:title" :content="post.meta_title + ' - จิตตัง'" />
         <meta property="og:description" :content="post.meta_description" />
         <meta property="og:type" content="article" />
         <meta v-if="post.cover_image_url" property="og:image" :content="post.cover_image_url" />
@@ -57,7 +57,7 @@ defineProps({
                         <header class="pb-6 mb-6 border-b border-gray-100 space-y-4">
                             <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-gray-500">
                                 <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-red-50 text-red-700 font-bold">
-                                    📰 บทความแจกตัง
+                                    📰 บทความจิตตัง
                                 </span>
                                 <span>📅 {{ post.published_at }}</span>
                                 <span v-if="post.author_name">✍️ {{ post.author_name }}</span>
@@ -75,7 +75,7 @@ defineProps({
                             <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
                                 <ShareButtons
                                     :title="post.title"
-                                    :text="`📰 ${post.title} — อ่านต่อที่เว็บแจกตัง`"
+                                    :text="`📰 ${post.title} — อ่านต่อที่เว็บจิตตัง`"
                                     label="แชร์บทความนี้:"
                                 />
                             </div>
@@ -104,7 +104,7 @@ defineProps({
                             <span class="text-sm font-bold text-gray-800">ชอบบทความนี้? ส่งต่อให้เพื่อนในกลุ่ม LINE เลย:</span>
                             <ShareButtons
                                 :title="post.title"
-                                :text="`📰 ${post.title} — อ่านต่อที่เว็บแจกตัง`"
+                                :text="`📰 ${post.title} — อ่านต่อที่เว็บจิตตัง`"
                                 label=""
                             />
                         </div>
@@ -132,6 +132,7 @@ defineProps({
                             🔥 ดูเลขเด็ดงวดนี้ →
                         </Link>
                         <Link
+                            v-if="$page.props.siteSettings?.vip_enabled"
                             :href="route('vip-request.create')"
                             class="px-5 py-3 rounded-xl bg-white/15 border border-white text-white font-bold text-sm hover:bg-white/25 transition-all"
                         >

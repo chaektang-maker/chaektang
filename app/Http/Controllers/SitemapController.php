@@ -62,6 +62,24 @@ class SitemapController extends Controller
                 'priority' => '0.9',
             ],
             [
+                'loc' => $baseUrl . '/license-plate-analyzer',
+                'lastmod' => $now,
+                'changefreq' => 'weekly',
+                'priority' => '0.9',
+            ],
+            [
+                'loc' => $baseUrl . '/house-number-analyzer',
+                'lastmod' => $now,
+                'changefreq' => 'weekly',
+                'priority' => '0.9',
+            ],
+            [
+                'loc' => $baseUrl . '/my-numbers',
+                'lastmod' => $now,
+                'changefreq' => 'weekly',
+                'priority' => '0.8',
+            ],
+            [
                 'loc' => $baseUrl . '/dream-interpretation',
                 'lastmod' => $now,
                 'changefreq' => 'daily',

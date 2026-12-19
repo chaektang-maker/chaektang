@@ -105,10 +105,10 @@ return [
     |--------------------------------------------------------------------------
     */
     'contact' => [
-        'line_id' => env('CONTACT_LINE_ID', '@chaektang'),
-        'line_url' => env('CONTACT_LINE_URL', 'https://line.me/ti/p/~@chaektang'),
+        'line_id' => env('CONTACT_LINE_ID', '@jittang'),
+        'line_url' => env('CONTACT_LINE_URL', 'https://line.me/ti/p/~@jittang'),
         'phone' => env('CONTACT_PHONE', '083-487-1695'),
-        'email' => env('CONTACT_EMAIL', 'chaektang@gmail.com'),
+        'email' => env('CONTACT_EMAIL', 'jittang@gmail.com'),
     ],
 
 ];

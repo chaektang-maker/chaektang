@@ -8,13 +8,31 @@ import { Head, Link, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import axios from 'axios';
 
+const props = defineProps({
+    pageOptions: {
+        type: Object,
+        default: () => ({}),
+    },
+});
+
+const allPageKeys = Object.keys(props.pageOptions || {});
+
 const form = useForm({
     name: '',
     slug: '',
     logo_url: '',
     sort_order: 0,
     is_active: true,
+    display_pages: [...allPageKeys],
 });
+
+const selectAllPages = () => {
+    form.display_pages = [...allPageKeys];
+};
+
+const clearAllPages = () => {
+    form.display_pages = [];
+};
 
 const isUploading = ref(false);
 const uploadError = ref('');
@@ -29,7 +47,7 @@ const handleFileUpload = async (e) => {
         fd.append('image', file);
         fd.append('folder', 'platforms');
         const res = await axios.post(route('backoffice.posts.upload-image'), fd);
-        form.logo_url = res.data.path || res.data.url;
+        form.logo_url = res.data.url || res.data.path;
     } catch (err) {
         uploadError.value = err.response?.data?.message || 'อัปโหลดโลโก้ไม่สำเร็จ (รองรับไฟล์ภาพไม่เกิน 4MB)';
     } finally {
@@ -124,9 +142,44 @@ const submit = () => {
                                 type="checkbox"
                                 class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
                             />
-                            <label for="is_active" class="ml-2 text-sm text-gray-700">แสดงในหน้าแรก</label>
+                            <label for="is_active" class="ml-2 text-sm font-medium text-gray-700">เปิดใช้งานแพลตฟอร์มนี้</label>
                         </div>
                         <InputError :message="form.errors.is_active" class="mt-2" />
+
+                        <!-- เลือกหน้าที่จะให้แพลตฟอร์มนี้ไปแสดง -->
+                        <div class="rounded-xl border border-gray-200 bg-gray-50 p-4 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <div class="text-sm font-bold text-gray-900">เลือกหน้าแสดงผล (สำหรับแบ่งแพ็กเกจสปอนเซอร์)</div>
+                                    <p class="text-xs text-gray-500">ติ๊กเลือกหน้าที่ต้องการให้สินค้าของแพลตฟอร์มนี้ไปปรากฏบนหน้าเว็บ</p>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button type="button" @click="selectAllPages" class="text-xs font-semibold text-indigo-600 hover:underline">
+                                        เลือกทุกหน้า
+                                    </button>
+                                    <span class="text-gray-300">|</span>
+                                    <button type="button" @click="clearAllPages" class="text-xs font-semibold text-gray-500 hover:underline">
+                                        ล้างทั้งหมด
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <label
+                                    v-for="(label, key) in pageOptions"
+                                    :key="key"
+                                    class="flex items-center gap-2.5 bg-white rounded-lg border border-gray-200 px-3 py-2.5 cursor-pointer hover:border-indigo-300 transition"
+                                >
+                                    <input
+                                        type="checkbox"
+                                        :value="key"
+                                        v-model="form.display_pages"
+                                        class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                                    />
+                                    <span class="text-sm text-gray-800 font-medium">{{ label }}</span>
+                                </label>
+                            </div>
+                            <InputError :message="form.errors.display_pages" class="mt-1" />
+                        </div>
 
                         <div class="flex items-center justify-end gap-4">
                             <Link :href="route('backoffice.platforms.index')">

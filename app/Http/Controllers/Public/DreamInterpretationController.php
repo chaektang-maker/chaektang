@@ -18,9 +18,7 @@ class DreamInterpretationController extends Controller
     {
         DreamInterpretation::ensureTableExists();
 
-        $customer = $request->user('customer');
-        $admin = $request->user('web');
-        $canViewVip = ($customer && $customer->isVip()) || ($admin && $admin->isAdmin());
+        $canViewVip = \App\Services\SiteSettingService::canUserViewVip($request);
 
         $query = trim((string) $request->query('q', $request->old('dream', '')));
         $letter = trim((string) $request->query('letter', ''));
@@ -142,10 +140,24 @@ class DreamInterpretationController extends Controller
         $affiliateProducts = AffiliateProduct::query()
             ->with('platform:id,name,logo_url')
             ->where('is_active', true)
-            ->whereHas('platform', fn ($q) => $q->where('is_active', true))
+            ->whereHas('platform', fn ($q) => $q->where('is_active', true)->forPage('dream_interpretation'))
             ->orderBy('sort_order')
             ->limit(4)
-            ->get(['id', 'platform_id', 'title', 'description', 'image_url', 'affiliate_url']);
+            ->get(['id', 'platform_id', 'title', 'description', 'image_url', 'affiliate_url'])
+            ->map(fn (AffiliateProduct $p) => [
+                'id' => $p->id,
+                'title' => $p->title,
+                'description' => $p->description,
+                'image_url' => \App\Services\MediaStorageService::url($p->image_url),
+                'affiliate_url' => route('affiliate.go', $p->id),
+                'platform' => $p->platform ? [
+                    'id' => $p->platform->id,
+                    'name' => $p->platform->name,
+                    'logo_url' => \App\Services\MediaStorageService::url($p->platform->logo_url),
+                ] : null,
+            ])
+            ->values()
+            ->all();
 
         return Inertia::render('DreamInterpretation/Index', [
             'searchQuery' => $query,

@@ -33,7 +33,7 @@ class LoginRequest extends FormRequest
     }
 
     /**
-     * แปลงเบอร์โทรศัพท์ 10 หลัก หรืออีเมล ให้ตรงกับคอลัมน์ email ในตาราง users
+     * แปลงเบอร์โทรมงคลศัพท์ 10 หลัก หรืออีเมล ให้ตรงกับคอลัมน์ email ในตาราง users
      */
     protected function prepareForValidation(): void
     {

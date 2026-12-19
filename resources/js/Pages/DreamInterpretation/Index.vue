@@ -72,7 +72,7 @@ const goToPage = (pageNum) => {
 
 <template>
     <Head>
-        <title>ตำราทำนายฝัน & ตีเลขมงคลโบราณ (ก-ฮ) - แจกตัง</title>
+        <title>ตำราทำนายฝัน & ตีเลขมงคลโบราณ (ก-ฮ) - จิตตัง</title>
         <meta
             name="description"
             content="ตำราทำนายฝันโบราณ ค้นหาความหมายความฝันตามหมวดอักษร ก-ฮ พร้อมถอดรหัสเลขมงคล 2 ตัว 3 ตัว และเทียบเลขฝันชนสำนักดังฟรี"
@@ -242,7 +242,7 @@ const goToPage = (pageNum) => {
 
                             <ShareButtons
                                 compact
-                                :title="`ทำนายฝัน: ฝันเห็น${item.keyword} - เว็บแจกตัง`"
+                                :title="`ทำนายฝัน: ฝันเห็น${item.keyword} - เว็บจิตตัง`"
                                 :text="`ทำนายฝัน 'ฝันเห็น${item.keyword}': ${item.meaning}\nเลขมงคล 2 ตัว: ${item.two_digit_list?.join(', ') || '-'}`"
                             />
                         </div>

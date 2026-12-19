@@ -6,6 +6,8 @@ import InputLabel from '@/Components/InputLabel.vue';
 import TextInput from '@/Components/TextInput.vue';
 import VoteButton from '@/Components/VoteButton.vue';
 import ShareButtons from '@/Components/ShareButtons.vue';
+import ConsensusNumbersBox from '@/Components/ConsensusNumbersBox.vue';
+import NumberCheckBox from '@/Components/NumberCheckBox.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { computed, reactive } from 'vue';
 
@@ -18,6 +20,10 @@ const props = defineProps({
     availableDrawDates: Array,
     numbers: Object,
     hotNumbers: Array,
+    consensusNumbers: {
+        type: Object,
+        default: null,
+    },
     canViewVip: {
         type: Boolean,
         default: false,
@@ -113,12 +119,12 @@ const getCardColor = (index) => {
 
 <template>
     <Head>
-        <title>เลขเด็ด เลขเด็ดงวดนี้ - แจกตัง | รวมเลขเด็ดจากหลายสำนัก</title>
+        <title>เลขเด็ด เลขเด็ดงวดนี้ - จิตตัง | รวมเลขเด็ดจากหลายสำนัก</title>
         <meta name="description" content="เลขเด็ด เลขเด็ดงวดนี้ รวมเลขจากหลายสำนัก หวยเลขเด็ด อัปเดตรายงวด เลขเด็ด 2 ตัว 3 ตัว เลขวิ่ง เลือกดูตามงวดและการเรียง" />
-        <meta name="keywords" content="เลขเด็ด, เลขเด็ดงวดนี้, หวยเลขเด็ด, เลขเด็ด 2 ตัว, เลขเด็ด 3 ตัว, เลขวิ่ง, สำนักหวย, รวมเลขเด็ด, แจกตัง" />
-        <meta property="og:title" content="เลขเด็ด เลขเด็ดงวดนี้ - แจกตัง | รวมเลขเด็ดจากหลายสำนัก" />
+        <meta name="keywords" content="เลขเด็ด, เลขเด็ดงวดนี้, หวยเลขเด็ด, เลขเด็ด 2 ตัว, เลขเด็ด 3 ตัว, เลขวิ่ง, สำนักหวย, รวมเลขเด็ด, จิตตัง" />
+        <meta property="og:title" content="เลขเด็ด เลขเด็ดงวดนี้ - จิตตัง | รวมเลขเด็ดจากหลายสำนัก" />
         <meta property="og:description" content="เลขเด็ด เลขเด็ดงวดนี้ รวมเลขจากหลายสำนัก หวยเลขเด็ด อัปเดตรายงวด เลขเด็ด 2 ตัว 3 ตัว เลขวิ่ง" />
-        <meta name="twitter:title" content="เลขเด็ด เลขเด็ดงวดนี้ - แจกตัง | รวมเลขเด็ด" />
+        <meta name="twitter:title" content="เลขเด็ด เลขเด็ดงวดนี้ - จิตตัง | รวมเลขเด็ด" />
         <meta name="twitter:description" content="เลขเด็ด เลขเด็ดงวดนี้ รวมเลขจากหลายสำนัก หวยเลขเด็ด อัปเดตรายงวด เลขเด็ด 2 ตัว 3 ตัว เลขวิ่ง" />
     </Head>
 
@@ -132,6 +138,21 @@ const getCardColor = (index) => {
                     </h1>
                     <p class="text-xl text-gray-600 mb-4">เลขเด็ด อัปเดตรายงวด เลขเด็ด 2 ตัว 3 ตัว เลขวิ่ง เลือกดูตามงวดและการเรียง</p>
                     <div class="flex flex-wrap items-center justify-center gap-3">
+                        <Link
+                            :href="route('guru-board.index')"
+                            class="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-amber-400 to-yellow-400 text-gray-950 rounded-lg hover:from-amber-300 hover:to-yellow-300 transition-colors font-extrabold text-sm shadow-md"
+                        >
+                            <span>🏆 กระดานเซียนประจำเว็บ (ส่งเลขฟรี)</span>
+                        </Link>
+                        <Link
+                            :href="route('accuracy.index')"
+                            class="inline-flex items-center gap-2 px-4 py-2 bg-gray-900 text-yellow-300 border border-yellow-400 rounded-lg hover:bg-gray-800 transition-colors font-bold text-sm shadow-md"
+                        >
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                            </svg>
+                            ดูตารางความแม่นสำนัก
+                        </Link>
                         <Link 
                             :href="route('vote.leaderboard')" 
                             class="inline-flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium text-sm shadow-md"
@@ -142,8 +163,8 @@ const getCardColor = (index) => {
                             ดูคะแนนโหวตรวม
                         </Link>
                         <ShareButtons
-                            title="รวมเลขเด็ดงวดนี้จากทุกสำนักดัง - เว็บแจกตัง"
-                            text="🔥 มัดรวมเลขเด็ดงวดนี้จากทุกสำนักดัง + 10 อันดับเลขมาแรงชนกันทุกสำนัก! เข้ามาส่องฟรีที่เว็บแจกตัง"
+                            title="รวมเลขเด็ดงวดนี้จากทุกสำนักดัง - เว็บจิตตัง"
+                            text="🔥 มัดรวมเลขเด็ดงวดนี้จากทุกสำนักดัง + 10 อันดับเลขมาแรงชนกันทุกสำนัก! เข้ามาส่องฟรีที่เว็บจิตตัง"
                             label="แชร์หน้าเลขเด็ด:"
                         />
                     </div>
@@ -204,49 +225,16 @@ const getCardColor = (index) => {
                     </Link>
                 </div>
 
-                <!-- เลขเด็ดมาแรง -->
-                <div v-if="hotNumbers && hotNumbers.length > 0" class="bg-gradient-to-r from-red-600 to-red-700 rounded-2xl shadow-xl border-2 border-red-500 p-6">
-                    <div class="flex items-center gap-3 mb-4">
-                        <svg class="w-10 h-10 text-yellow-300 animate-pulse" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M17.66 11.2C17.43 10.9 17 10.5 16.4 10c-.6-.5-1.1-.9-1.4-1.2-.3-.3-.6-.7-.8-1.1-.2-.4-.3-.8-.3-1.2 0-.4.1-.7.2-1 .1-.3.3-.5.5-.7.2-.2.5-.3.8-.4.3-.1.6-.1 1-.1.4 0 .7 0 1 .1.3.1.5.2.8.4.2.2.4.4.5.7.1.3.2.6.2 1 0 .4-.1.8-.3 1.2-.2.4-.5.8-.8 1.1-.3.3-.8.7-1.4 1.2-.6.5-1.03.9-1.26 1.2M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
-                        </svg>
-                        <h2 class="text-2xl md:text-3xl font-bold text-white">
-                            เลขเด็ดมาแรง 2 ตัว
-                        </h2>
-                    </div>
-                    <p class="text-red-100 mb-4 text-sm md:text-base">
-                        เลขที่ออกบ่อยที่สุดจากทุกสำนักในงวดนี้ (อันดับ 1 สำหรับสมาชิก VIP)
-                    </p>
-                    <div class="flex flex-wrap gap-3">
-                        <div 
-                            v-for="(hot, index) in hotNumbers" 
-                            :key="`${index}-${hot.number}`"
-                            class="bg-white rounded-xl px-6 py-4 shadow-lg border-2 border-yellow-300 hover:border-yellow-400 hover:scale-105 transition-all duration-200 relative"
-                        >
-                            <div class="flex items-center gap-3">
-                                <div>
-                                    <div v-if="hot.is_vip_locked" class="flex flex-col items-center">
-                                        <span class="inline-flex items-center gap-1 text-xs font-bold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full mb-1">
-                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                                            </svg>
-                                            <span>อันดับ 1 (VIP)</span>
-                                        </span>
-                                        <Link :href="route('vip-request.create')" class="text-xs font-semibold text-red-600 hover:underline">
-                                            ปลดล็อกเลข ({{ hot.count }} สำนัก)
-                                        </Link>
-                                    </div>
-                                    <template v-else>
-                                        <div class="text-3xl font-bold text-red-600">{{ hot.number }}</div>
-                                        <div class="text-xs text-gray-600 mt-1">
-                                            {{ hot.count }} สำนัก
-                                        </div>
-                                    </template>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <!-- 🔍 กล่องเช็กเลขในใจ (เทียบเลขสำนักงวดนี้ + สถิติย้อนหลัง) -->
+                <NumberCheckBox :draw-date="localFilters.draw_date || consensusNumbers?.draw_date || ''" />
+
+                <!-- 🔥 เลขชนหลายสำนักประจำงวดนี้ (ดึงจากเลขที่หลายสำนักลงตรงกันอัตโนมัติ) -->
+                <ConsensusNumbersBox
+                    v-if="consensusNumbers && consensusNumbers.total_sources > 0"
+                    :consensus="consensusNumbers"
+                    :can-view-vip="canViewVip"
+                    :show-cta-link="false"
+                />
 
                 <!-- แถบแจ้งเมื่อเลือกดูเฉพาะสำนักมาจากหน้าตารางความแม่นหรือหน้าคะแนนโหวต -->
                 <div
@@ -318,6 +306,18 @@ const getCardColor = (index) => {
                                         </svg>
                                         <span>VIP</span>
                                     </span>
+                                    <span
+                                        v-if="n.track_record?.consecutive_direct_draws >= 2"
+                                        class="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-orange-500 to-red-600 px-2.5 py-0.5 text-xs font-bold text-white shadow-sm"
+                                    >
+                                        <span>🔥 ฟอร์มดี เข้าติดกัน {{ n.track_record.consecutive_direct_draws }} งวด</span>
+                                    </span>
+                                    <span
+                                        v-else-if="n.track_record?.consecutive_direct_draws === 1"
+                                        class="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-bold text-white shadow-sm"
+                                    >
+                                        <span>✨ งวดล่าสุดเข้าตรง</span>
+                                    </span>
                                 </div>
                                 <Link
                                     :href="route('sources.show', n.source_id)"
@@ -335,18 +335,32 @@ const getCardColor = (index) => {
                             </div>
                         </div>
                         
-                        <!-- Date & View Count -->
-                        <div class="mb-4 pb-4 border-b border-gray-300 flex items-center justify-between gap-2">
-                            <div class="text-sm font-medium text-gray-700">
-                                {{ formatThaiDate(n.draw_date) }}
+                        <!-- Date, Transparent Track Record & View Count -->
+                        <div class="mb-4 pb-4 border-b border-gray-300 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="text-sm font-medium text-gray-700">
+                                    {{ formatThaiDate(n.draw_date) }}
+                                </div>
+                                <span class="inline-flex items-center gap-1 text-xs font-semibold text-gray-600 bg-white/70 px-2.5 py-0.5 rounded-full border border-white">
+                                    <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                    </svg>
+                                    <span>{{ (n.source?.view_count || 0).toLocaleString() }} ครั้ง</span>
+                                </span>
                             </div>
-                            <span class="inline-flex items-center gap-1 text-xs font-semibold text-gray-600 bg-white/70 px-2.5 py-0.5 rounded-full border border-white">
-                                <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                </svg>
-                                <span>{{ (n.source?.view_count || 0).toLocaleString() }} ครั้ง</span>
-                            </span>
+                            <div
+                                v-if="n.track_record && n.track_record.last_draws_count > 0"
+                                class="flex items-center justify-between text-xs bg-white/75 rounded-lg px-2.5 py-1.5 border border-white text-gray-700"
+                            >
+                                <span class="font-medium">สถิติ {{ n.track_record.last_draws_count }} งวดล่าสุด:</span>
+                                <span class="font-bold text-gray-900">
+                                    เข้าตรง {{ n.track_record.draws_direct }} งวด
+                                    <span v-if="n.track_record.draws_reverse > 0" class="text-gray-600 font-semibold">
+                                        • กลับ {{ n.track_record.draws_reverse }}
+                                    </span>
+                                </span>
+                            </div>
                         </div>
 
                         <!-- Numbers -->
@@ -392,23 +406,13 @@ const getCardColor = (index) => {
                             </Link>
                         </div>
 
-                        <!-- ปุ่มดูโปรไฟล์สำนัก & สถิติเลขย้อนหลัง (& วัตถุมงคลสำหรับสำนักแนะนำ) -->
+                        <!-- ปุ่มดูโปรไฟล์สำนัก • วัตถุมงคล • สถิติย้อนหลัง -->
                         <div class="mb-4">
                             <Link
                                 :href="route('sources.show', n.source_id)"
-                                :class="[
-                                    'w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl font-extrabold text-xs transition-all shadow-xs',
-                                    n.is_currently_promoted
-                                        ? 'bg-gray-900 hover:bg-gray-800 text-yellow-300 border border-yellow-400'
-                                        : 'bg-white/90 hover:bg-white text-gray-800 border border-gray-300',
-                                ]"
+                                class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-gray-900 hover:bg-gray-800 text-yellow-300 border border-yellow-400 font-extrabold text-xs transition-all shadow-xs"
                             >
-                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                                </svg>
-                                <span>
-                                    {{ n.is_currently_promoted ? 'ดูโปรไฟล์สำนัก • วัตถุมงคล • สถิติย้อนหลัง →' : 'ดูประวัติเลขย้อนหลังของสำนักนี้ →' }}
-                                </span>
+                                <span>ดูโปรไฟล์สำนัก • วัตถุมงคล • สถิติย้อนหลัง →</span>
                             </Link>
                         </div>
 
@@ -435,25 +439,42 @@ const getCardColor = (index) => {
                                     :text="`🎯 แนวทางเลขเด็ดสำนัก '${n.source?.name}' งวด ${formatThaiDate(n.draw_date)} | 2 ตัว: ${n.is_vip_locked ? '🔒VIP' : (n.two_digit || '-')} | 3 ตัว: ${n.is_vip_locked ? '🔒VIP' : (n.three_digit || '-')} | วิ่ง: ${fmtRunning(n.running_numbers)}`"
                                 />
                             </div>
-                            <div class="text-[11px] text-gray-500">
-                                <span class="font-medium">อัปเดตล่าสุด:</span> {{ formatThaiDateTime(n.updated_at) }}
+                            <div class="text-[11px] text-gray-600 space-y-0.5">
+                                <div>
+                                    <span class="font-semibold text-gray-700">🔒 บันทึกเข้าระบบ:</span> {{ formatThaiDateTime(n.created_at || n.updated_at) }}
+                                </div>
+                                <div v-if="n.updated_at && n.created_at && n.updated_at !== n.created_at" class="text-gray-500">
+                                    <span class="font-medium">แก้ไขล่าสุด:</span> {{ formatThaiDateTime(n.updated_at) }}
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Pagination -->
-                <div class="flex flex-wrap gap-2 justify-center">
-                    <Link
-                        v-for="link in numbers.links"
-                        :key="link.label"
-                        :href="link.url || ''"
-                        class="px-4 py-2 rounded-md border-2 text-sm font-medium transition-all"
-                        :class="link.active 
-                            ? 'bg-red-600 text-white border-red-600 shadow-md' 
-                            : 'bg-white text-gray-700 border-red-200 hover:bg-red-50 hover:border-red-300'"
-                        v-html="link.label"
-                    />
+                <!-- Pagination (แสดงเฉพาะเมื่อมีมากกว่า 1 หน้า และแยกปุ่มที่กดไม่ได้เป็น span) -->
+                <div v-if="numbers?.last_page > 1" class="space-y-3">
+                    <div class="text-center text-xs sm:text-sm text-gray-500">
+                        แสดงรายการที่ {{ numbers.from || 0 }} – {{ numbers.to || 0 }} จากทั้งหมด {{ numbers.total || 0 }} สำนัก (หน้า {{ numbers.current_page }} / {{ numbers.last_page }})
+                    </div>
+                    <div class="flex flex-wrap gap-2 justify-center">
+                        <template v-for="(link, idx) in numbers.links" :key="`${idx}-${link.label}`">
+                            <Link
+                                v-if="link.url"
+                                :href="link.url"
+                                preserve-scroll
+                                class="px-4 py-2 rounded-md border-2 text-sm font-medium transition-all"
+                                :class="link.active
+                                    ? 'bg-red-600 text-white border-red-600 shadow-md'
+                                    : 'bg-white text-gray-700 border-red-200 hover:bg-red-50 hover:border-red-300'"
+                                v-html="link.label"
+                            />
+                            <span
+                                v-else
+                                class="px-4 py-2 rounded-md border-2 border-gray-200 bg-gray-100 text-gray-400 text-sm font-medium cursor-not-allowed select-none"
+                                v-html="link.label"
+                            />
+                        </template>
+                    </div>
                 </div>
 
                 <!-- แบนเนอร์เชิญชวนสำนักหวยลงโปรโมท -->

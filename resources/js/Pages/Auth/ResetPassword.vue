@@ -33,7 +33,7 @@ const submit = () => {
 
 <template>
     <GuestLayout>
-        <Head title="ตั้งรหัสผ่านใหม่ด้วยตัวเอง - แจกตัง" />
+        <Head title="ตั้งรหัสผ่านใหม่ด้วยตัวเอง - จิตตัง" />
 
         <div class="w-full max-w-md space-y-6">
             <div class="text-center">
@@ -50,7 +50,7 @@ const submit = () => {
 
             <form @submit.prevent="submit" class="space-y-4">
                 <div>
-                    <InputLabel for="email" value="เบอร์โทรศัพท์มือถือ หรือ อีเมลบัญชีของคุณ" class="font-bold text-gray-700" />
+                    <InputLabel for="email" value="เบอร์โทรมงคล หรือ อีเมลบัญชีของคุณ" class="font-bold text-gray-700" />
                     <TextInput
                         id="email"
                         type="text"

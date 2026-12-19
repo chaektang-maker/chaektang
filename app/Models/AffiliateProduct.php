@@ -15,11 +15,13 @@ class AffiliateProduct extends Model
         'affiliate_url',
         'sort_order',
         'is_active',
+        'click_count',
     ];
 
     protected $casts = [
         'sort_order' => 'integer',
         'is_active' => 'boolean',
+        'click_count' => 'integer',
     ];
 
     public function platform(): BelongsTo

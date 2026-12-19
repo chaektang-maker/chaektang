@@ -3,6 +3,8 @@ import { Head, Link } from '@inertiajs/vue3';
 import { ref, onMounted } from 'vue';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 import ShareButtons from '@/Components/ShareButtons.vue';
+import ConsensusNumbersBox from '@/Components/ConsensusNumbersBox.vue';
+import NumberCheckBox from '@/Components/NumberCheckBox.vue';
 import axios from 'axios';
 
 const props = defineProps({
@@ -29,6 +31,14 @@ const props = defineProps({
     promotedNumbers: {
         type: Array,
         default: () => [],
+    },
+    consensusNumbers: {
+        type: Object,
+        default: null,
+    },
+    canViewVip: {
+        type: Boolean,
+        default: false,
     },
     latestPosts: {
         type: Array,
@@ -105,14 +115,14 @@ const formatNumber = (num) => {
 
 <template>
     <Head>
-        <title>เลขเด็ด เลขเด็ดงวดนี้ - แจกตัง | ตรวจหวย ตรวจผลสลากกินแบ่งรัฐบาล</title>
+        <title>เลขเด็ด เลขเด็ดงวดนี้ - จิตตัง | ตรวจหวย ตรวจผลสลากกินแบ่งรัฐบาล</title>
         <meta name="description" content="เลขเด็ด เลขเด็ดงวดนี้ อัปเดตผลหวยล่าสุด ตรวจหวยออนไลน์ ตรวจผลสลากกินแบ่งรัฐบาล หวยเลขเด็ด สินค้าสายมู สินค้ามงคล ของนำโชค สถิติหวยย้อนหลัง ตารางคะแนนความแม่นยำ" />
-        <meta name="keywords" content="เลขเด็ด, เลขเด็ดงวดนี้, หวยเลขเด็ด, สินค้าสายมู, สินค้ามงคล, ของนำโชค, ตรวจหวย, ผลหวย, สลากกินแบ่งรัฐบาล, สถิติหวย, ตารางคะแนน, ตรวจหวยออนไลน์, แจกตัง" />
-        <meta property="og:title" content="เลขเด็ด เลขเด็ดงวดนี้ - แจกตัง | ตรวจหวย ตรวจผลหวย" />
+        <meta name="keywords" content="เลขเด็ด, เลขเด็ดงวดนี้, หวยเลขเด็ด, สินค้าสายมู, สินค้ามงคล, ของนำโชค, ตรวจหวย, ผลหวย, สลากกินแบ่งรัฐบาล, สถิติหวย, ตารางคะแนน, ตรวจหวยออนไลน์, จิตตัง" />
+        <meta property="og:title" content="เลขเด็ด เลขเด็ดงวดนี้ - จิตตัง | ตรวจหวย ตรวจผลหวย" />
         <meta property="og:description" content="เลขเด็ด เลขเด็ดงวดนี้ ตรวจหวยออนไลน์ สินค้าสายมู สินค้ามงคล ของนำโชค หวยเลขเด็ด สถิติหวยย้อนหลัง" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="เลขเด็ด เลขเด็ดงวดนี้ - แจกตัง | ตรวจหวย" />
+        <meta name="twitter:title" content="เลขเด็ด เลขเด็ดงวดนี้ - จิตตัง | ตรวจหวย" />
         <meta name="twitter:description" content="เลขเด็ด เลขเด็ดงวดนี้ ตรวจหวยออนไลน์ สินค้าสายมู สินค้ามงคล ของนำโชค หวยเลขเด็ด" />
     </Head>
     
@@ -188,7 +198,7 @@ const formatNumber = (num) => {
                             <ShareButtons
                                 compact
                                 :title="`ผลสลากกินแบ่งรัฐบาล ${latestResult.date_text}`"
-                                :text="`🏆 ผลหวยงวด ${latestResult.date_text} | รางวัลที่ 1: ${latestResult.first_prize || 'xxxxxx'} | เลขท้าย 2 ตัว: ${latestResult.last_two_digit || 'xx'} | ตรวจหวยและดูเลขเด็ดฟรีที่เว็บแจกตัง`"
+                                :text="`🏆 ผลหวยงวด ${latestResult.date_text} | รางวัลที่ 1: ${latestResult.first_prize || 'xxxxxx'} | เลขท้าย 2 ตัว: ${latestResult.last_two_digit || 'xx'} | ตรวจหวยและดูเลขเด็ดฟรีที่เว็บจิตตัง`"
                             />
                         </div>
                     </div>
@@ -298,9 +308,78 @@ const formatNumber = (num) => {
                                 <div class="text-sm text-gray-400 mt-2">ขอให้โชคดีในงวดหน้านะครับ!</div>
                             </div>
                         </div>
+                        <!-- ลิงก์สมุดจดหวยส่วนตัว -->
+                        <div class="pt-3 border-t border-gray-100">
+                            <Link
+                                :href="route('my-numbers.index')"
+                                class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 font-bold text-sm transition"
+                            >
+                                <span>📓 สมุดจดหวยส่วนตัว — จดเลขที่ซื้อไว้ล่วงหน้า ตรวจผลให้อัตโนมัติ →</span>
+                            </Link>
+                        </div>
                     </div>
                 </div>
             </div>
+        </div>
+    </section>
+
+    <!-- 🔍 กล่องเช็กเลขในใจ (เทียบเลขสำนักงวดนี้ + สถิติย้อนหลัง) -->
+    <section class="py-10 bg-stone-100/70 border-t border-stone-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+            <NumberCheckBox :draw-date="consensusNumbers?.draw_date || ''" />
+
+            <!-- ทางลัด 2 จุดขายใหม่: เลขมงคลส่วนตัว & กระดานเซียนประจำเว็บ -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Link
+                    :href="route('personal-lucky.index')"
+                    class="group rounded-2xl bg-gradient-to-r from-stone-900 to-amber-950 border border-amber-500/60 p-5 text-white shadow-md hover:shadow-xl transition flex items-center justify-between gap-4"
+                >
+                    <div class="space-y-1">
+                        <div class="text-xs font-bold text-amber-300">นานาจิตตัง • ดวงใครดวงมัน</div>
+                        <div class="text-lg sm:text-xl font-extrabold text-white group-hover:text-amber-300 transition">
+                            สรุปเลขมงคลส่วนตัวประจำงวดนี้
+                        </div>
+                        <p class="text-xs sm:text-sm text-stone-300">
+                            รวมพลังเบอร์โทร + ทะเบียนรถ + บ้านเลขที่ + วันเกิด คัดเลขเฉพาะตัวคุณ
+                        </p>
+                    </div>
+                    <span class="shrink-0 w-10 h-10 rounded-full bg-amber-400 text-stone-950 font-black flex items-center justify-center text-lg group-hover:translate-x-1 transition">
+                        →
+                    </span>
+                </Link>
+
+                <Link
+                    :href="route('guru-board.index')"
+                    class="group rounded-2xl bg-gradient-to-r from-red-800 to-stone-900 border border-red-400/50 p-5 text-white shadow-md hover:shadow-xl transition flex items-center justify-between gap-4"
+                >
+                    <div class="space-y-1">
+                        <div class="text-xs font-bold text-yellow-300">🏆 COMMUNITY GURU BOARD</div>
+                        <div class="text-lg sm:text-xl font-extrabold text-white group-hover:text-yellow-300 transition">
+                            กระดานเซียนประจำเว็บจิตตัง
+                        </div>
+                        <p class="text-xs sm:text-sm text-red-100">
+                            ส่งเลขเด็ดงวดละ 1 ชุดฟรี ตรวจผลออโต้ + จัดอันดับทำเนียบเซียนทุกงวด
+                        </p>
+                    </div>
+                    <span class="shrink-0 w-10 h-10 rounded-full bg-yellow-400 text-stone-950 font-black flex items-center justify-center text-lg group-hover:translate-x-1 transition">
+                        →
+                    </span>
+                </Link>
+            </div>
+        </div>
+    </section>
+
+    <!-- 🔥 เลขชนหลายสำนักประจำงวดนี้ (Consensus Numbers) -->
+    <section
+        v-if="consensusNumbers && consensusNumbers.total_sources > 0"
+        class="py-10 bg-gradient-to-b from-red-50 to-white border-t border-red-100"
+    >
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <ConsensusNumbersBox
+                :consensus="consensusNumbers"
+                :can-view-vip="canViewVip"
+                :show-cta-link="true"
+            />
         </div>
     </section>
 
@@ -421,16 +500,24 @@ const formatNumber = (num) => {
         class="py-12 bg-white border-t border-gray-100"
     >
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center gap-3 mb-6">
-                <img
-                    v-if="section.platform.logo_url"
-                    :src="section.platform.logo_url"
-                    :alt="section.platform.name"
-                    class="h-10 w-10 object-contain rounded"
-                />
-                <h2 class="text-2xl font-bold text-gray-900">
-                    สินค้าสายมู สินค้ามงคล จาก {{ section.platform.name }}
-                </h2>
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                <div class="flex items-center gap-3">
+                    <img
+                        v-if="section.platform.logo_url"
+                        :src="section.platform.logo_url"
+                        :alt="section.platform.name"
+                        class="h-10 w-10 object-contain rounded"
+                    />
+                    <h2 class="text-2xl font-bold text-gray-900">
+                        สินค้าสายมู สินค้ามงคล จาก {{ section.platform.name }}
+                    </h2>
+                </div>
+                <Link
+                    :href="route('shops.show', section.platform.id)"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gray-900 hover:bg-gray-800 text-yellow-300 font-bold text-sm transition shadow-xs"
+                >
+                    <span>ดูสินค้าทั้งหมดของ {{ section.platform.name }} →</span>
+                </Link>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 <a

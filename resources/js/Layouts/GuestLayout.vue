@@ -1,5 +1,6 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
+import BrandLogo from '@/Components/BrandLogo.vue';
 </script>
 
 <template>
@@ -13,16 +14,8 @@ import { Link } from '@inertiajs/vue3';
 
         <!-- Logo -->
         <div class="relative z-10 mb-8">
-            <Link :href="route('home')" class="flex items-center gap-3 group">
-                <img 
-                    :src="`${route('home').replace(/\/$/, '')}/logo-29012026.jpg`" 
-                    alt="แจกตัง" 
-                    class="h-16 w-16 md:h-20 md:w-20 object-contain rounded-lg shadow-lg group-hover:shadow-xl transition-shadow"
-                />
-                <div class="text-2xl font-extrabold">
-                    <span class="text-blue-600 group-hover:text-blue-700 transition-colors">แจก</span>
-                    <span class="text-red-600 group-hover:text-red-700 transition-colors">ตัง</span>
-                </div>
+            <Link :href="route('home')" class="inline-flex items-center group">
+                <BrandLogo size="lg" />
             </Link>
         </div>
 
@@ -36,7 +29,7 @@ import { Link } from '@inertiajs/vue3';
         <!-- Footer -->
         <div class="relative z-10 mt-8 text-center">
             <p class="text-sm text-gray-600">
-                © {{ new Date().getFullYear() }} แจกตัง. สงวนลิขสิทธิ์
+                © {{ new Date().getFullYear() }} จิตตัง (jittang.com) สงวนลิขสิทธิ์
             </p>
         </div>
     </div>

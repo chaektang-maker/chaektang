@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\DreamInterpretation;
 use App\Models\PhonePairMeaning;
 use App\Models\VipRequest;
+use App\Services\SiteSettingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -71,6 +72,7 @@ class SystemMaintenanceController extends Controller
                 'storage_link_exists' => File::exists(public_path('storage')),
                 'telegram_configured' => $telegramConfigured,
                 'log_file_size' => $logFileSize,
+                'vip_enabled' => SiteSettingService::isVipEnabled(),
             ],
             'recentLogs' => $recentLogs,
             'commandResult' => session('command_result'),
@@ -87,7 +89,7 @@ class SystemMaintenanceController extends Controller
         }
 
         $validated = $request->validate([
-            'action' => 'required|string|in:clear_cache,clear_config,migrate,npm_build,storage_link,clear_logs',
+            'action' => 'required|string|in:clear_cache,clear_config,migrate,npm_build,storage_link,clear_logs,toggle_vip',
         ]);
 
         $action = $validated['action'];
@@ -121,11 +123,11 @@ class SystemMaintenanceController extends Controller
                     $out = trim(Artisan::output());
                     $outputLines[] = "> php artisan migrate --force\n" . ($out ?: 'Nothing to migrate.');
 
-                    // ตรวจสอบตารางพิเศษเพิ่มเติม (ตำราทำนายฝัน, ตารางเบอร์มงคล, คอลัมน์สลิป VIP)
+                    // ตรวจสอบตารางพิเศษเพิ่มเติม (ตำราทำนายฝัน, ตารางเบอร์โทรมงคลมงคล, คอลัมน์สลิป VIP)
                     DreamInterpretation::ensureTableExists();
                     PhonePairMeaning::ensureTableExists();
                     VipRequest::ensureColumnsExist();
-                    $outputLines[] = "\n✓ ตรวจสอบตารางตำราทำนายฝัน ตำราเบอร์มงคล และคอลัมน์สลิป VIP เรียบร้อยแล้ว";
+                    $outputLines[] = "\n✓ ตรวจสอบตารางตำราทำนายฝัน ตำราเบอร์โทรมงคลมงคล และคอลัมน์สลิป VIP เรียบร้อยแล้ว";
                     break;
 
                 case 'npm_build':
@@ -168,6 +170,17 @@ class SystemMaintenanceController extends Controller
                         File::put($logPath, '');
                     }
                     $outputLines[] = "✓ ล้างไฟล์ storage/logs/laravel.log เรียบร้อยแล้ว";
+                    break;
+
+                case 'toggle_vip':
+                    $newState = !SiteSettingService::isVipEnabled();
+                    SiteSettingService::setVipEnabled($newState);
+                    $title = $newState
+                        ? 'เปิดโหมด VIP (ล็อกเลขอันดับ 1 และแสดงปุ่มสมัคร VIP)'
+                        : 'ปิดโหมด VIP (เปิดให้ใช้งานฟรี 100% ทุกฟีเจอร์)';
+                    $outputLines[] = $newState
+                        ? "✓ เปิดโหมด VIP แล้ว — หน้าเว็บจะแสดงปุ่มสมัคร VIP และล็อกเลขอันดับ 1 / เลขฝัน 3 ตัวตรงสำหรับสมาชิก VIP"
+                        : "✓ ปิดโหมด VIP แล้ว — หน้าเว็บเปิดให้ทุกคนดูเลขชนอันดับ 1, เลขทุกสำนัก และเลขฝัน 3 ตัวตรงฟรีทั้งหมด และซ่อนปุ่มสมัคร VIP ออกแล้ว";
                     break;
             }
         } catch (\Throwable $e) {

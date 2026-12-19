@@ -88,6 +88,9 @@ class HandleInertiaRequests extends Middleware
 
         return [
             ...parent::share($request),
+            'siteSettings' => [
+                'vip_enabled' => \App\Services\SiteSettingService::isVipEnabled(),
+            ],
             'flash' => [
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),

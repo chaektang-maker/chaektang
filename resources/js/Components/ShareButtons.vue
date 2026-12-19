@@ -4,7 +4,7 @@ import { ref } from 'vue';
 const props = defineProps({
     title: {
         type: String,
-        default: 'เลขเด็ดงวดนี้ - เว็บแจกตัง',
+        default: 'เลขเด็ดงวดนี้ - เว็บจิตตัง',
     },
     text: {
         type: String,

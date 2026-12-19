@@ -91,6 +91,61 @@ const runCommand = (action, confirmMessage = '') => {
                     <pre class="p-5 text-xs sm:text-sm font-mono text-emerald-300 whitespace-pre-wrap overflow-x-auto max-h-96 leading-relaxed">{{ commandResult?.output }}</pre>
                 </div>
 
+                <!-- 0. สวิตช์เปิด/ปิดโหมด VIP (1-Click Feature Toggle) -->
+                <div
+                    :class="[
+                        'rounded-2xl p-6 shadow-sm border-2 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors',
+                        systemInfo.vip_enabled
+                            ? 'bg-amber-50 border-amber-400'
+                            : 'bg-emerald-50 border-emerald-400',
+                    ]"
+                >
+                    <div class="space-y-1.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span
+                                :class="[
+                                    'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold',
+                                    systemInfo.vip_enabled
+                                        ? 'bg-amber-500 text-gray-950'
+                                        : 'bg-emerald-600 text-white',
+                                ]"
+                            >
+                                {{ systemInfo.vip_enabled ? '👑 โหมด VIP: เปิดใช้งานอยู่' : '🎁 โหมดเปิดฟรี 100%: ปิดการล็อก VIP อยู่' }}
+                            </span>
+                            <span class="text-xs font-semibold text-gray-600">
+                                (กดสลับได้ตลอดเวลาโดยไม่ต้องแก้โค้ด)
+                            </span>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-gray-900">
+                            สวิตช์เปิด / ปิด ระบบสมาชิก VIP หน้าเว็บไซต์
+                        </h3>
+                        <p class="text-xs sm:text-sm text-gray-700 leading-relaxed max-w-3xl">
+                            <template v-if="systemInfo.vip_enabled">
+                                ขณะนี้ระบบกำลัง <strong>ล็อกเลขอันดับ 1 / สำนัก VIP / เลขฝัน 3 ตัวตรง</strong> และแสดงปุ่ม "สมัคร VIP" บนหน้าเว็บ — หากต้องการเปิดให้ทุกคนใช้งานฟรีทั้งหมด กดปิดโหมด VIP ได้ทันที
+                            </template>
+                            <template v-else>
+                                ขณะนี้เว็บไซต์ <strong>เปิดให้ทุกคนดูฟรีทั้งหมด 100%</strong> (ปลดล็อกเลขชนอันดับ 1, เลขทุกสำนัก, ทำนายฝัน 3 ตัวตรง และซ่อนปุ่ม/แบนเนอร์สมัคร VIP ออกทั้งหมด) — วันไหนอยากเปิดกลับมาขาย VIP ค่อยมากดเปิดใหม่ได้ทันที
+                            </template>
+                        </p>
+                    </div>
+
+                    <button
+                        type="button"
+                        :disabled="Boolean(runningAction)"
+                        @click="runCommand('toggle_vip')"
+                        :class="[
+                            'shrink-0 px-6 py-3.5 rounded-xl font-extrabold text-sm shadow-md transition disabled:opacity-50',
+                            systemInfo.vip_enabled
+                                ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                                : 'bg-gray-900 hover:bg-gray-800 text-yellow-300 border border-yellow-400',
+                        ]"
+                    >
+                        <span v-if="runningAction === 'toggle_vip'">กำลังบันทึกการตั้งค่า...</span>
+                        <span v-else-if="systemInfo.vip_enabled">🎁 กดปิดโหมด VIP (เปิดฟรีทั้งหมด)</span>
+                        <span v-else>👑 กดเปิดโหมด VIP กลับมาใช้งาน</span>
+                    </button>
+                </div>
+
                 <!-- 2. ปุ่มคำสั่งหลัก 1-Click (Clear Cache / Clear Config / Migrate / NPM Build) -->
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                     <!-- การ์ดที่ 1: Clear Cache ทั้งระบบ -->

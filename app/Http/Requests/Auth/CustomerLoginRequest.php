@@ -43,7 +43,7 @@ class CustomerLoginRequest extends FormRequest
 
             $message = trans('auth.failed');
             throw ValidationException::withMessages([
-                'email' => $message === 'auth.failed' ? 'เบอร์โทรศัพท์/อีเมล หรือรหัสผ่านไม่ถูกต้อง' : $message,
+                'email' => $message === 'auth.failed' ? 'เบอร์โทรมงคลศัพท์/อีเมล หรือรหัสผ่านไม่ถูกต้อง' : $message,
             ]);
         }
 

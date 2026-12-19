@@ -111,10 +111,24 @@ class BlogController extends Controller
         $affiliateProducts = AffiliateProduct::query()
             ->with('platform:id,name,logo_url')
             ->where('is_active', true)
-            ->whereHas('platform', fn ($q) => $q->where('is_active', true))
+            ->whereHas('platform', fn ($q) => $q->where('is_active', true)->forPage('blog'))
             ->orderBy('sort_order')
             ->limit(4)
-            ->get(['id', 'platform_id', 'title', 'description', 'image_url', 'affiliate_url']);
+            ->get(['id', 'platform_id', 'title', 'description', 'image_url', 'affiliate_url'])
+            ->map(fn (AffiliateProduct $p) => [
+                'id' => $p->id,
+                'title' => $p->title,
+                'description' => $p->description,
+                'image_url' => MediaStorageService::url($p->image_url),
+                'affiliate_url' => route('affiliate.go', $p->id),
+                'platform' => $p->platform ? [
+                    'id' => $p->platform->id,
+                    'name' => $p->platform->name,
+                    'logo_url' => MediaStorageService::url($p->platform->logo_url),
+                ] : null,
+            ])
+            ->values()
+            ->all();
 
         return Inertia::render('Blog/Show', [
             'post' => [
@@ -124,7 +138,7 @@ class BlogController extends Controller
                 'excerpt' => $post->excerpt,
                 'content' => $this->normalizeStorageUrls($post->content),
                 'cover_image_url' => MediaStorageService::url($post->cover_image),
-                'author_name' => $post->author?->name ?? 'ทีมงานเช็กตัง',
+                'author_name' => $post->author?->name ?? 'ทีมงานจิตตัง',
                 'published_at' => ($post->published_at ?? $post->created_at)?->format('d/m/Y'),
                 'published_at_iso' => ($post->published_at ?? $post->created_at)?->toIso8601String(),
                 'view_count' => (int) ($post->view_count ?? 0) + ($isNewView ? 1 : 0),
@@ -145,7 +159,7 @@ class BlogController extends Controller
             'slug' => $p->slug,
             'excerpt' => $p->excerpt,
             'cover_image_url' => MediaStorageService::url($p->cover_image),
-            'author_name' => $p->author?->name ?? 'ทีมงานแจกตัง',
+            'author_name' => $p->author?->name ?? 'ทีมงานจิตตัง',
             'published_at' => ($p->published_at ?? $p->created_at)?->format('d/m/Y'),
             'published_at_iso' => ($p->published_at ?? $p->created_at)?->toIso8601String(),
             'view_count' => (int) ($p->view_count ?? 0),

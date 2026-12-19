@@ -42,7 +42,7 @@ class SourceProfileController extends Controller
         }
 
         $isPromoted = $source->isCurrentlyPromoted();
-        $canViewVip = ($request->user('customer') && $request->user('customer')->isVip()) || $isAdmin || $isOwner;
+        $canViewVip = \App\Services\SiteSettingService::canUserViewVip($request) || $isOwner;
 
         // ตรวจสอบว่าสำนักนี้เป็นสำนัก VIP ในงวดล่าสุดหรือไม่
         $trackRanking = app(SourceTrackRecordService::class)->getTrackRecordRanking(10);
@@ -213,9 +213,7 @@ class SourceProfileController extends Controller
         // ดึงสินค้าวัตถุมงคลของสำนักนี้ (แสดงเฉพาะเมื่อสำนักเป็นสำนักแนะนำ Sponsored เท่านั้น!)
         $products = [];
         if ($isPromoted) {
-            $platform = Platform::where('slug', 'source-' . $source->id)
-                ->orWhere('name', $source->name)
-                ->first();
+            $platform = Platform::where('slug', 'source-' . $source->id)->first();
 
             if ($platform) {
                 $products = AffiliateProduct::where('platform_id', $platform->id)
@@ -227,8 +225,8 @@ class SourceProfileController extends Controller
                         'id' => $p->id,
                         'title' => $p->title,
                         'description' => $p->description,
-                        'image_url' => $p->image_url,
-                        'affiliate_url' => $p->affiliate_url,
+                        'image_url' => \App\Services\MediaStorageService::url($p->image_url),
+                        'affiliate_url' => route('affiliate.go', $p->id),
                     ])
                     ->values()
                     ->all();

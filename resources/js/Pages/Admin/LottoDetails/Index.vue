@@ -172,16 +172,23 @@ const syncAccuracy = () => {
                             แสดงรายการ {{ lottoDetails?.from || 0 }} - {{ lottoDetails?.to || 0 }} จากทั้งหมด {{ lottoDetails?.total }} รายการ
                         </div>
                         <div class="flex flex-wrap gap-1">
-                            <Link
-                                v-for="link in lottoDetails?.links"
-                                :key="link.label"
-                                :href="link.url || ''"
-                                class="px-3 py-1 rounded border text-sm transition duration-150"
-                                :class="link.active 
-                                    ? 'bg-gray-900 text-white border-gray-900 font-medium' 
-                                    : (link.url ? 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50' : 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed')"
-                                v-html="link.label"
-                            />
+                            <template v-for="(link, idx) in lottoDetails?.links" :key="`${idx}-${link.label}`">
+                                <Link
+                                    v-if="link.url"
+                                    :href="link.url"
+                                    preserve-scroll
+                                    class="px-3 py-1 rounded border text-sm transition duration-150"
+                                    :class="link.active
+                                        ? 'bg-gray-900 text-white border-gray-900 font-medium'
+                                        : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'"
+                                    v-html="link.label"
+                                />
+                                <span
+                                    v-else
+                                    class="px-3 py-1 rounded border text-sm bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed select-none"
+                                    v-html="link.label"
+                                />
+                            </template>
                         </div>
                     </div>
                 </div>

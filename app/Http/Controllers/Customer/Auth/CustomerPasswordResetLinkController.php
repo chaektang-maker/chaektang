@@ -15,7 +15,7 @@ use Inertia\Response;
 class CustomerPasswordResetLinkController extends Controller
 {
     /**
-     * แสดงฟอร์มลืมรหัสผ่าน (รองรับทั้งการยืนยันชื่อ+เบอร์โทร/อีเมลเพื่อไปตั้งรหัสใหม่เองทันที และการส่งลิงก์ทางอีเมล)
+     * แสดงฟอร์มลืมรหัสผ่าน (รองรับทั้งการยืนยันชื่อ+เบอร์โทรมงคล/อีเมลเพื่อไปตั้งรหัสใหม่เองทันที และการส่งลิงก์ทางอีเมล)
      */
     public function create(): Response
     {
@@ -34,7 +34,7 @@ class CustomerPasswordResetLinkController extends Controller
 
         if ($identifier === '') {
             throw ValidationException::withMessages([
-                'email' => 'กรุณากรอกเบอร์โทรศัพท์มือถือ หรือ อีเมลที่ใช้สมัครสมาชิก',
+                'email' => 'กรุณากรอกเบอร์โทรมงคล หรือ อีเมลที่ใช้สมัครสมาชิก',
             ]);
         }
 
@@ -53,7 +53,7 @@ class CustomerPasswordResetLinkController extends Controller
                 }
 
                 throw ValidationException::withMessages([
-                    'name' => 'ชื่อที่ระบุไม่ตรงกับข้อมูลสมาชิกของเบอร์โทร/อีเมลนี้ (หากจำชื่อไม่ได้ สามารถกดปุ่มทัก LINE ให้แอดมินส่งลิงก์ตั้งรหัสใหม่ให้ได้ทันทีครับ)',
+                    'name' => 'ชื่อที่ระบุไม่ตรงกับข้อมูลสมาชิกของเบอร์โทรมงคล/อีเมลนี้ (หากจำชื่อไม่ได้ สามารถกดปุ่มทัก LINE ให้แอดมินส่งลิงก์ตั้งรหัสใหม่ให้ได้ทันทีครับ)',
                 ]);
             }
 
@@ -93,7 +93,7 @@ class CustomerPasswordResetLinkController extends Controller
         }
 
         throw ValidationException::withMessages([
-            'email' => 'ไม่พบข้อมูลสมาชิกที่ใช้เบอร์โทรศัพท์หรืออีเมลนี้ในระบบ',
+            'email' => 'ไม่พบข้อมูลสมาชิกที่ใช้เบอร์โทรมงคลศัพท์หรืออีเมลนี้ในระบบ',
         ]);
     }
 }

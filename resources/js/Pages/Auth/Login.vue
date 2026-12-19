@@ -49,7 +49,7 @@ const submit = () => {
             <form @submit.prevent="submit" class="space-y-6">
                 <!-- Email or Phone Field -->
                 <div>
-                    <InputLabel for="email" value="เบอร์โทรศัพท์มือถือ หรือ อีเมล" class="text-gray-700 font-medium" />
+                    <InputLabel for="email" value="เบอร์โทรมงคล หรือ อีเมล" class="text-gray-700 font-medium" />
 
                     <TextInput
                         id="email"

@@ -72,7 +72,7 @@ class UserController extends Controller
         if (!str_contains($raw, '@')) {
             if (!preg_match('/^0[0-9]{9}$/', $digitsOnly)) {
                 throw \Illuminate\Validation\ValidationException::withMessages([
-                    'email' => 'กรุณากรอกเบอร์โทรศัพท์มือถือ 10 หลัก (เช่น 0812345678) หรืออีเมลให้ถูกต้อง',
+                    'email' => 'กรุณากรอกเบอร์โทรมงคล 10 หลัก (เช่น 0812345678) หรืออีเมลให้ถูกต้อง',
                 ]);
             }
             return $digitsOnly;

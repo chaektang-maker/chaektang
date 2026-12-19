@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Backoffice;
 use App\Http\Controllers\Controller;
 use App\Models\AffiliateProduct;
 use App\Models\Platform;
+use App\Services\MediaStorageService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -31,10 +32,11 @@ class AffiliateProductController extends Controller
             'platform_name' => $p->platform->name ?? null,
             'title' => $p->title,
             'description' => $p->description,
-            'image_url' => $p->image_url,
+            'image_url' => MediaStorageService::url($p->image_url),
             'affiliate_url' => $p->affiliate_url,
             'sort_order' => $p->sort_order,
             'is_active' => $p->is_active,
+            'click_count' => (int) ($p->click_count ?? 0),
         ]);
 
         $platforms = Platform::orderBy('sort_order')->orderBy('name')->get(['id', 'name']);
@@ -79,6 +81,9 @@ class AffiliateProductController extends Controller
 
         $validated['sort_order'] = $validated['sort_order'] ?? 0;
         $validated['is_active'] = $validated['is_active'] ?? true;
+        if (!empty($validated['image_url'])) {
+            $validated['image_url'] = MediaStorageService::url($validated['image_url']);
+        }
 
         AffiliateProduct::create($validated);
 
@@ -100,7 +105,7 @@ class AffiliateProductController extends Controller
                 'platform_id' => $affiliate_product->platform_id,
                 'title' => $affiliate_product->title,
                 'description' => $affiliate_product->description,
-                'image_url' => $affiliate_product->image_url,
+                'image_url' => MediaStorageService::url($affiliate_product->image_url),
                 'affiliate_url' => $affiliate_product->affiliate_url,
                 'sort_order' => $affiliate_product->sort_order,
                 'is_active' => $affiliate_product->is_active,
@@ -127,6 +132,9 @@ class AffiliateProductController extends Controller
 
         $validated['sort_order'] = $validated['sort_order'] ?? 0;
         $validated['is_active'] = $validated['is_active'] ?? true;
+        if (!empty($validated['image_url'])) {
+            $validated['image_url'] = MediaStorageService::url($validated['image_url']);
+        }
 
         $affiliate_product->update($validated);
 
