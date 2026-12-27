@@ -5,6 +5,7 @@ import SecondaryButton from '@/Components/SecondaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import InputError from '@/Components/InputError.vue';
 import RichTextEditor from '@/Components/RichTextEditor.vue';
+import ThaiDatePicker from '@/Components/ThaiDatePicker.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
@@ -153,10 +154,10 @@ const submit = () => {
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-gray-50 p-4 rounded-xl border border-gray-200">
                             <div>
-                                <label for="published_at" class="block text-sm font-medium text-gray-700">
-                                    วันเวลาที่เผยแพร่ (เว้นว่าง = เวลาปัจจุบัน)
+                                <label class="block text-sm font-medium text-gray-700 mb-1">
+                                    วันเวลาที่เผยแพร่ (วัน / เดือน / พ.ศ. — เว้นว่าง = เวลาปัจจุบัน)
                                 </label>
-                                <TextInput id="published_at" v-model="form.published_at" type="datetime-local" class="mt-1 block w-full" />
+                                <ThaiDatePicker v-model="form.published_at" :with-time="true" />
                                 <InputError :message="form.errors.published_at" class="mt-2" />
                             </div>
                             <div class="flex items-center pt-5">

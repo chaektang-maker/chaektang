@@ -4,6 +4,7 @@ import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import InputLabel from '@/Components/InputLabel.vue';
+import { formatThaiDate } from '@/utils/thaiDate';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 
@@ -114,7 +115,7 @@ const submit = () => {
                                 class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 font-semibold text-gray-900"
                             >
                                 <option v-for="d in availableDrawDates" :key="d" :value="d">
-                                    งวดวันที่ {{ d }}
+                                    งวดวันที่ {{ formatThaiDate(d) }}
                                 </option>
                             </select>
                         </div>

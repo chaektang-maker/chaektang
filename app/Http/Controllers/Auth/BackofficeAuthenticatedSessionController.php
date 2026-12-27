@@ -33,9 +33,14 @@ class BackofficeAuthenticatedSessionController extends Controller
 
         $user = $request->user('web');
 
-        // หากเป็นบัญชีเจ้าสำนัก (และไม่ใช่ Admin) ให้พาไปหน้า /backportal เสมอ ห้ามเข้า /backoffice/dashboard
-        if ($user && $user->isSourceOwner() && !$user->isAdmin()) {
-            return redirect()->route('backportal.index');
+        // หากเป็นบัญชีเจ้าสำนัก หรือ เจ้าของร้านสปอนเซอร์ (และไม่ใช่ Admin) ให้พาไปหน้าพอร์ทัลของตัวเองเสมอ
+        if ($user && !$user->isAdmin()) {
+            if ($user->isSourceOwner()) {
+                return redirect()->route('backportal.index');
+            }
+            if ($user->isShopOwner()) {
+                return redirect()->route('backportal.shop.index');
+            }
         }
 
         return redirect()->intended(route('backoffice.dashboard', absolute: false));
@@ -61,17 +66,21 @@ class BackofficeAuthenticatedSessionController extends Controller
 
         $user = $request->user('web');
 
-        if (!$user || (!$user->isSourceOwner() && !$user->isAdmin())) {
+        if (!$user || (!$user->isPortalPartner() && !$user->isAdmin())) {
             Auth::guard('web')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
             throw ValidationException::withMessages([
-                'email' => 'บัญชีนี้ยังไม่ได้ผูกสิทธิ์เจ้าสำนัก กรุณาติดต่อแอดมิน',
+                'email' => 'บัญชีนี้ยังไม่ได้ผูกสิทธิ์เจ้าสำนักหรือร้านค้าสปอนเซอร์ กรุณาติดต่อแอดมิน',
             ]);
         }
 
         $request->session()->regenerate();
+
+        if ($user->isShopOwner() && !$user->isSourceOwner() && !$user->isAdmin()) {
+            return redirect()->route('backportal.shop.index');
+        }
 
         return redirect()->route('backportal.index');
     }

@@ -1,6 +1,6 @@
 <script setup>
 import { Head, Link } from '@inertiajs/vue3';
-import { ref, onMounted } from 'vue';
+import { computed, ref, onMounted } from 'vue';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 import ShareButtons from '@/Components/ShareButtons.vue';
 import ConsensusNumbersBox from '@/Components/ConsensusNumbersBox.vue';
@@ -111,6 +111,58 @@ const formatNumber = (num) => {
     if (!num) return '0';
     return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 };
+
+// วันหวยออก (วันที่ 1 และ 16) ให้สลับกล่องตรวจหวยขึ้นบนสุดอัตโนมัติ ส่วนอีก 28 วันเอาหมัดเด็ด "จิตตัง" ขึ้นจอแรก!
+const isLotteryDrawDay = computed(() => {
+    const today = new Date();
+    const day = today.getDate();
+    return day === 1 || day === 16;
+});
+
+const heroTools = [
+    {
+        title: 'เลขมงคลส่วนตัว',
+        subtitle: 'เบอร์+ทะเบียน+บ้าน+วันเกิด',
+        routeName: 'personal-lucky.index',
+        tag: 'แนะนำ',
+        featured: true,
+    },
+    {
+        title: 'เบอร์โทรมงคล',
+        subtitle: 'เช็กเกรดคู่เลข 00–99',
+        routeName: 'phone-analyzer.index',
+        tag: 'ยอดนิยม',
+        featured: false,
+    },
+    {
+        title: 'ป้ายทะเบียนมงคล',
+        subtitle: 'เช็กกาลกิณี + ผลรวม',
+        routeName: 'license-plate-analyzer.index',
+        tag: 'ฟรี',
+        featured: false,
+    },
+    {
+        title: 'บ้านเลขที่มงคล',
+        subtitle: 'ฮวงจุ้ย + ของเสริมดวง',
+        routeName: 'house-number-analyzer.index',
+        tag: 'ฟรี',
+        featured: false,
+    },
+    {
+        title: 'กระดานเซียน',
+        subtitle: 'ส่งเลขฟรี • จัดอันดับออโต้',
+        routeName: 'guru-board.index',
+        tag: 'ร่วมสนุก',
+        featured: false,
+    },
+    {
+        title: 'ทำนายฝัน AI',
+        subtitle: 'ตีความฝันพร้อมเลขเด่น',
+        routeName: 'dream-interpretation.index',
+        tag: 'AI',
+        featured: false,
+    },
+];
 </script>
 
 <template>
@@ -128,16 +180,110 @@ const formatNumber = (num) => {
     
     <PublicLayout :can-login="canLogin" :can-register="canRegister">
 
-    <!-- ตรวจหวย Section -->
-    <section class="pt-24 pb-12 bg-gradient-to-b from-red-600 to-red-700">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <!-- Header: H1 สำหรับ SEO เลขเด็ด / เลขเด็ดงวดนี้ -->
-            <div class="text-center mb-8">
-                <h1 class="text-3xl md:text-4xl font-bold text-white mb-2">
-                    เลขเด็ด งวดนี้ — ตรวจหวย
-                </h1>
-                <p class="text-red-100">เลขเด็ด อัปเดตผลหวยล่าสุด ตรวจผลสลากกินแบ่งรัฐบาลออนไลน์</p>
+    <!-- Smart Top Container: วันปกติชูหมัดเด็ดจิตตังขึ้นจอแรก / วันที่ 1 & 16 สลับตรวจหวยขึ้นบนสุดอัตโนมัติ -->
+    <div class="flex flex-col">
+        <!-- หมัดเด็ดจิตตัง: ทางลัด 6 เครื่องมือ + กล่องเช็กเลขในใจ -->
+        <section
+            :class="[
+                isLotteryDrawDay ? 'order-2 py-10 border-t border-stone-200' : 'order-1 pt-24 pb-10',
+                'bg-gradient-to-b from-stone-950 via-stone-900 to-stone-100',
+            ]"
+        >
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+                <!-- Brand Hero Header -->
+                <div class="text-center space-y-2.5">
+                    <div class="inline-flex flex-wrap items-center justify-center gap-2 rounded-full bg-amber-400/15 border border-amber-400/40 px-4 py-1 text-xs font-extrabold text-amber-300">
+                        <span>นานาจิตตัง • ดวงใครดวงมัน</span>
+                        <span>• ศาสตร์มงคล & เครื่องมือตัวเลขฟรี 100%</span>
+                    </div>
+                    <h1 v-if="!isLotteryDrawDay" class="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight leading-tight">
+                        จิตตัง — <span class="text-amber-300">เช็กดวงตัวเลข</span> & เลขเด็ดงวดนี้
+                    </h1>
+                    <h2 v-else class="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                        เครื่องมือศาสตร์มงคล & เช็กเลขในใจ
+                    </h2>
+                    <p class="text-stone-300 text-sm sm:text-base max-w-2xl mx-auto">
+                        เลือกเช็กเบอร์โทร ป้ายทะเบียน บ้านเลขที่ สรุปเลขมงคลเฉพาะตัว หรือพิมพ์เลขในใจเทียบชนทุกสำนักได้ทันที
+                    </p>
+                    <div v-if="!isLotteryDrawDay && latestResult" class="pt-1">
+                        <a
+                            href="#check-lottery"
+                            class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-amber-200 border border-white/15 text-xs font-bold transition"
+                        >
+                            <span>ผลหวยล่าสุด ({{ latestResult.date_text }}): รางวัลที่ 1 {{ latestResult.first_prize }} • 2 ตัว {{ latestResult.last_two_digit }}</span>
+                            <span>ตรวจหวย ↓</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 6 Quick-Access Tool Cards -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+                    <Link
+                        v-for="tool in heroTools"
+                        :key="tool.routeName"
+                        :href="route(tool.routeName)"
+                        :class="[
+                            'group rounded-2xl p-3.5 sm:p-4 border transition flex flex-col justify-between gap-2 shadow-md hover:-translate-y-0.5',
+                            tool.featured
+                                ? 'bg-gradient-to-br from-amber-400 to-yellow-500 border-amber-300 text-stone-950'
+                                : 'bg-stone-900/90 hover:bg-stone-800 border-stone-700/80 hover:border-amber-400/70 text-white',
+                        ]"
+                    >
+                        <div class="flex items-center justify-between gap-1">
+                            <span
+                                :class="tool.featured ? 'bg-stone-950 text-amber-300' : 'bg-amber-400/15 text-amber-300 border border-amber-400/30'"
+                                class="px-2 py-0.5 rounded-full text-[10px] font-extrabold"
+                            >
+                                {{ tool.tag }}
+                            </span>
+                            <span
+                                :class="tool.featured ? 'text-stone-900' : 'text-stone-400 group-hover:text-amber-300'"
+                                class="text-xs font-black transition group-hover:translate-x-0.5"
+                            >
+                                →
+                            </span>
+                        </div>
+                        <div>
+                            <div
+                                :class="tool.featured ? 'text-stone-950' : 'text-white group-hover:text-amber-300'"
+                                class="font-extrabold text-sm sm:text-base leading-snug transition"
+                            >
+                                {{ tool.title }}
+                            </div>
+                            <div
+                                :class="tool.featured ? 'text-stone-900/80' : 'text-stone-400'"
+                                class="text-[11px] mt-0.5 leading-snug"
+                            >
+                                {{ tool.subtitle }}
+                            </div>
+                        </div>
+                    </Link>
+                </div>
+
+                <!-- Interactive กล่องเช็กเลขในใจ (เล่นได้ทันทีบนจอแรก) -->
+                <NumberCheckBox :draw-date="consensusNumbers?.draw_date || ''" />
             </div>
+        </section>
+
+        <!-- ตรวจหวย Section (วันหวยออก 1 & 16 ขึ้นบนสุดอัตโนมัติ / วันปกติอยู่ Section 2) -->
+        <section
+            id="check-lottery"
+            :class="[
+                isLotteryDrawDay ? 'order-1 pt-24 pb-12' : 'order-2 py-12',
+                'bg-gradient-to-b from-red-600 to-red-700 scroll-mt-20',
+            ]"
+        >
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <!-- Header -->
+                <div class="text-center mb-8">
+                    <h1 v-if="isLotteryDrawDay" class="text-3xl md:text-4xl font-bold text-white mb-2">
+                        เลขเด็ด งวดนี้ — ตรวจหวยล่าสุด
+                    </h1>
+                    <h2 v-else class="text-2xl md:text-3xl font-bold text-white mb-2">
+                        ตรวจผลสลากกินแบ่งรัฐบาลล่าสุด
+                    </h2>
+                    <p class="text-red-100">อัปเดตผลหวยล่าสุด ตรวจสลากออนไลน์ และบันทึกเลขไว้ตรวจอัตโนมัติ</p>
+                </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <!-- ผลหวยล่าสุด -->
@@ -321,53 +467,8 @@ const formatNumber = (num) => {
                 </div>
             </div>
         </div>
-    </section>
-
-    <!-- 🔍 กล่องเช็กเลขในใจ (เทียบเลขสำนักงวดนี้ + สถิติย้อนหลัง) -->
-    <section class="py-10 bg-stone-100/70 border-t border-stone-200">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
-            <NumberCheckBox :draw-date="consensusNumbers?.draw_date || ''" />
-
-            <!-- ทางลัด 2 จุดขายใหม่: เลขมงคลส่วนตัว & กระดานเซียนประจำเว็บ -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Link
-                    :href="route('personal-lucky.index')"
-                    class="group rounded-2xl bg-gradient-to-r from-stone-900 to-amber-950 border border-amber-500/60 p-5 text-white shadow-md hover:shadow-xl transition flex items-center justify-between gap-4"
-                >
-                    <div class="space-y-1">
-                        <div class="text-xs font-bold text-amber-300">นานาจิตตัง • ดวงใครดวงมัน</div>
-                        <div class="text-lg sm:text-xl font-extrabold text-white group-hover:text-amber-300 transition">
-                            สรุปเลขมงคลส่วนตัวประจำงวดนี้
-                        </div>
-                        <p class="text-xs sm:text-sm text-stone-300">
-                            รวมพลังเบอร์โทร + ทะเบียนรถ + บ้านเลขที่ + วันเกิด คัดเลขเฉพาะตัวคุณ
-                        </p>
-                    </div>
-                    <span class="shrink-0 w-10 h-10 rounded-full bg-amber-400 text-stone-950 font-black flex items-center justify-center text-lg group-hover:translate-x-1 transition">
-                        →
-                    </span>
-                </Link>
-
-                <Link
-                    :href="route('guru-board.index')"
-                    class="group rounded-2xl bg-gradient-to-r from-red-800 to-stone-900 border border-red-400/50 p-5 text-white shadow-md hover:shadow-xl transition flex items-center justify-between gap-4"
-                >
-                    <div class="space-y-1">
-                        <div class="text-xs font-bold text-yellow-300">🏆 COMMUNITY GURU BOARD</div>
-                        <div class="text-lg sm:text-xl font-extrabold text-white group-hover:text-yellow-300 transition">
-                            กระดานเซียนประจำเว็บจิตตัง
-                        </div>
-                        <p class="text-xs sm:text-sm text-red-100">
-                            ส่งเลขเด็ดงวดละ 1 ชุดฟรี ตรวจผลออโต้ + จัดอันดับทำเนียบเซียนทุกงวด
-                        </p>
-                    </div>
-                    <span class="shrink-0 w-10 h-10 rounded-full bg-yellow-400 text-stone-950 font-black flex items-center justify-center text-lg group-hover:translate-x-1 transition">
-                        →
-                    </span>
-                </Link>
-            </div>
-        </div>
-    </section>
+        </section>
+    </div>
 
     <!-- 🔥 เลขชนหลายสำนักประจำงวดนี้ (Consensus Numbers) -->
     <section

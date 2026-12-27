@@ -3,6 +3,7 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import { ref, computed } from 'vue';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 import ShareButtons from '@/Components/ShareButtons.vue';
+import StockSearchBox from '@/Components/StockSearchBox.vue';
 
 const props = defineProps({
     analysisResult: {
@@ -459,6 +460,8 @@ const aspectItems = computed(() => {
                         </div>
                     </div>
                 </div>
+                <!-- 🔍 ค้นหาสต็อกเบอร์มงคลจากร้านพันธมิตร + ฝากตามหาเบอร์ (Hot Leads) -->
+                <StockSearchBox item-type="phone" />
             </div>
         </div>
     </PublicLayout>

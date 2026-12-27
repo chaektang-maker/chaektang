@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Platform;
 use App\Models\Post;
 use Illuminate\Http\Response;
 
@@ -74,6 +75,18 @@ class SitemapController extends Controller
                 'priority' => '0.9',
             ],
             [
+                'loc' => $baseUrl . '/personal-lucky',
+                'lastmod' => $now,
+                'changefreq' => 'daily',
+                'priority' => '0.9',
+            ],
+            [
+                'loc' => $baseUrl . '/guru-board',
+                'lastmod' => $now,
+                'changefreq' => 'daily',
+                'priority' => '0.9',
+            ],
+            [
                 'loc' => $baseUrl . '/my-numbers',
                 'lastmod' => $now,
                 'changefreq' => 'weekly',
@@ -119,6 +132,21 @@ class SitemapController extends Controller
                 'lastmod' => $lastMod,
                 'changefreq' => 'weekly',
                 'priority' => '0.8',
+            ];
+        }
+
+        // ดึงหน้าร้านค้าพันธมิตรที่เปิดใช้งานเข้า Sitemap อัตโนมัติ
+        $platforms = Platform::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->get(['id', 'updated_at']);
+
+        foreach ($platforms as $platform) {
+            $urls[] = [
+                'loc' => $baseUrl . '/shops/' . $platform->id,
+                'lastmod' => ($platform->updated_at ?? now())->toAtomString(),
+                'changefreq' => 'weekly',
+                'priority' => '0.7',
             ];
         }
 

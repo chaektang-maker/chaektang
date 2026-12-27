@@ -5,6 +5,7 @@ import SecondaryButton from '@/Components/SecondaryButton.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import TextInput from '@/Components/TextInput.vue';
 import InputError from '@/Components/InputError.vue';
+import ThaiDatePicker from '@/Components/ThaiDatePicker.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 
 const props = defineProps({
@@ -78,12 +79,10 @@ const submit = () => {
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                                <InputLabel value="วันจับรางวัล (draw_date)" />
-                                <TextInput 
-                                    v-model="form.draw_date" 
-                                    type="date" 
-                                    class="mt-1 block w-full" 
-                                />
+                                <InputLabel value="วันจับรางวัล (วัน / เดือน / พ.ศ.)" />
+                                <div class="mt-1">
+                                    <ThaiDatePicker v-model="form.draw_date" />
+                                </div>
                                 <p class="text-xs text-gray-500 mt-1">หากล้างค่าว่าง ระบบจะคำนวณแปลงจาก Lotto ID ใหม่อัตโนมัติ</p>
                                 <InputError class="mt-2" :message="form.errors.draw_date" />
                             </div>

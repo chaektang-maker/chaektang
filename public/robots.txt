@@ -1,5 +1,10 @@
 User-agent: *
 Allow: /
+Disallow: /backoffice
+Disallow: /backportal
+Disallow: /backshop
+Disallow: /login
+Disallow: /register
 
 # Sitemap
-Sitemap: http://chaektang.com/sitemap.xml
+Sitemap: https://jittang.com/sitemap.xml

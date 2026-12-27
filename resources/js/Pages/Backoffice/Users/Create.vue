@@ -13,6 +13,10 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    platforms: {
+        type: Array,
+        default: () => [],
+    },
 });
 
 const form = useForm({
@@ -22,6 +26,7 @@ const form = useForm({
     password_confirmation: '',
     role: 'staff',
     source_id: '',
+    platform_id: '',
     new_source_name: '',
     permission_ids: [],
 });
@@ -166,6 +171,28 @@ const togglePermission = (permissionId) => {
                                     />
                                 </div>
                             </div>
+                        </div>
+
+                        <!-- ผูกกับร้านค้าสปอนเซอร์ (สำหรับร้านเบอร์มงคล / ป้ายทะเบียน / ของเสริมฮวงจุ้ย) -->
+                        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2.5">
+                            <div>
+                                <label class="block text-sm font-bold text-emerald-950">
+                                    🏪 ผูกบัญชีนี้เป็น "เจ้าของร้านค้าสปอนเซอร์" (ไม่บังคับ)
+                                </label>
+                                <p class="text-xs text-emerald-800 mt-0.5">
+                                    สำหรับร้านเบอร์มงคล ป้ายทะเบียน หรือของเสริมฮวงจุ้ย — เมื่อผูกแล้วลูกค้าล็อกอินเข้า <strong>/backportal/login</strong> เพื่อลงสินค้า อัปรูป ปิดขายรายการที่ขายแล้ว และดูยอดคลิกเองได้ทันที 24 ชม.
+                                </p>
+                            </div>
+                            <select
+                                v-model="form.platform_id"
+                                class="block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 text-sm"
+                            >
+                                <option value="">-- ไม่ได้ผูกกับร้านค้าสปอนเซอร์ --</option>
+                                <option v-for="p in platforms" :key="p.id" :value="p.id">
+                                    {{ p.name }} {{ p.is_active ? '' : '(ปิดอยู่)' }}
+                                </option>
+                            </select>
+                            <InputError :message="form.errors.platform_id" class="mt-1" />
                         </div>
 
                         <!-- สิทธิ์ (เฉพาะ Staff) -->

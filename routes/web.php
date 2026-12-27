@@ -26,6 +26,14 @@ Route::post('/check-my-number', [\App\Http\Controllers\Public\NumberCheckControl
     ->middleware('throttle:60,1')
     ->name('check-my-number');
 
+// ค้นหาสต็อกเบอร์มงคล / ป้ายทะเบียนจากร้านสปอนเซอร์ + ฝากตามหาเลข (Hot Leads)
+Route::post('/stock/search', [\App\Http\Controllers\Public\StockSearchController::class, 'search'])
+    ->middleware('throttle:60,1')
+    ->name('stock.search');
+Route::post('/stock/wanted', [\App\Http\Controllers\Public\StockSearchController::class, 'storeWanted'])
+    ->middleware('throttle:10,1')
+    ->name('stock.wanted');
+
 // Sitemap
 Route::get('/sitemap.xml', [\App\Http\Controllers\SitemapController::class, 'index'])->name('sitemap');
 
@@ -110,12 +118,18 @@ Route::middleware('auth:customer')->group(function () {
 // ถ้าเข้าที่ /backoffice:
 // - ถ้ายังไม่ login (guard web) → ไปหน้า /backoffice/login
 // - ถ้า login เป็นเจ้าสำนัก → ไปหน้า /backportal
+// - ถ้า login เป็นเจ้าของร้านสปอนเซอร์ → ไปหน้า /backportal/shop
 // - ถ้า login พนักงาน/แอดมิน → ไปหน้า dashboard หลังบ้าน
 Route::get('/backoffice', function () {
     if (auth('web')->check()) {
         $u = auth('web')->user();
-        if ($u && $u->isSourceOwner() && !$u->isAdmin()) {
-            return redirect()->route('backportal.index');
+        if ($u && !$u->isAdmin()) {
+            if ($u->isSourceOwner()) {
+                return redirect()->route('backportal.index');
+            }
+            if ($u->isShopOwner()) {
+                return redirect()->route('backportal.shop.index');
+            }
         }
         return redirect()->route('backoffice.dashboard');
     }
@@ -123,27 +137,48 @@ Route::get('/backoffice', function () {
     return redirect()->route('backoffice.login')->with('url.intended', route('backoffice.dashboard'));
 });
 
-// ทางเข้าสำหรับเจ้าสำนัก (/backportal):
+// ทางเข้าสำหรับเจ้าสำนักและร้านค้าสปอนเซอร์ (/backportal):
 // - ถ้ายังไม่ login → ไปหน้า /backportal/login
-// - ถ้า login แล้ว → เปิดหน้าพอร์ทัลเจ้าสำนัก
+// - ถ้าเป็นเจ้าของร้านสปอนเซอร์ (อย่างเดียว) → ไปหน้า /backportal/shop
+// - ถ้าเป็นเจ้าสำนัก / แอดมิน → เปิดหน้าพอร์ทัลเจ้าสำนัก
 Route::get('/backportal', function (\Illuminate\Http\Request $request) {
     if (!auth('web')->check()) {
         return redirect()->route('backportal.login');
     }
+    $u = auth('web')->user();
+    if ($u && $u->isShopOwner() && !$u->isSourceOwner() && !$u->isAdmin()) {
+        return redirect()->route('backportal.shop.index');
+    }
     return app(\App\Http\Controllers\Backoffice\SourceOwnerPortalController::class)->index($request);
 })->name('backportal.index');
+
+// ทางลัดสำหรับร้านค้าสปอนเซอร์ (/backshop) → พาเข้าหน้าจัดการร้านค้าทันที (หรือไปหน้าล็อกอินพอร์ทัล)
+Route::get('/backshop', function () {
+    if (!auth('web')->check()) {
+        return redirect()->route('backportal.login');
+    }
+    return redirect()->route('backportal.shop.index');
+})->name('backshop.index');
 
 Route::middleware('auth:web')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    // ระบบพอร์ทัลเจ้าสำนัก (/backportal/*)
+    // ระบบพอร์ทัลเจ้าสำนัก & ร้านค้าสปอนเซอร์ (/backportal/*)
     Route::prefix('backportal')->name('backportal.')->middleware([\App\Http\Middleware\CheckPermission::class])->group(function () {
         Route::post('profile', [\App\Http\Controllers\Backoffice\SourceOwnerPortalController::class, 'updateProfile'])->name('profile');
         Route::post('numbers', [\App\Http\Controllers\Backoffice\SourceOwnerPortalController::class, 'saveNumbers'])->name('numbers');
         Route::post('products', [\App\Http\Controllers\Backoffice\SourceOwnerPortalController::class, 'saveProduct'])->name('products.save');
         Route::delete('products/{productId}', [\App\Http\Controllers\Backoffice\SourceOwnerPortalController::class, 'deleteProduct'])->name('products.delete');
+
+        // พอร์ทัลร้านค้าสปอนเซอร์ (เบอร์มงคล / ป้ายทะเบียน / ของเสริมฮวงจุ้ย)
+        Route::get('shop', [\App\Http\Controllers\Backoffice\ShopOwnerPortalController::class, 'index'])->name('shop.index');
+        Route::post('shop/profile', [\App\Http\Controllers\Backoffice\ShopOwnerPortalController::class, 'updateProfile'])->name('shop.profile');
+        Route::post('shop/products', [\App\Http\Controllers\Backoffice\ShopOwnerPortalController::class, 'saveProduct'])->name('shop.products.save');
+        Route::post('shop/products/bulk', [\App\Http\Controllers\Backoffice\ShopOwnerPortalController::class, 'bulkImport'])->name('shop.products.bulk');
+        Route::post('shop/products/{productId}/toggle', [\App\Http\Controllers\Backoffice\ShopOwnerPortalController::class, 'toggleProduct'])->name('shop.products.toggle');
+        Route::delete('shop/products/{productId}', [\App\Http\Controllers\Backoffice\ShopOwnerPortalController::class, 'deleteProduct'])->name('shop.products.delete');
     });
 
     // ระบบหลังบ้าน (/backoffice/*) เข้าได้เฉพาะพนักงาน (admin / staff) เท่านั้น

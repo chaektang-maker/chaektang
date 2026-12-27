@@ -2,6 +2,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
+import { formatThaiDate } from '@/utils/thaiDate';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 
 defineProps({
@@ -62,7 +63,7 @@ const syncFromDetails = () => {
                             </thead>
                             <tbody class="bg-white divide-y divide-gray-200">
                                 <tr v-for="r in results.data" :key="r.id">
-                                    <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ r.draw_date }}</td>
+                                    <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ formatThaiDate(r.draw_date) }}</td>
                                     <td class="px-6 py-4 text-sm text-gray-700">{{ r.first_prize }}</td>
                                     <td class="px-6 py-4 text-sm text-gray-700">{{ r.last_two_digit }}</td>
                                     <td class="px-6 py-4 text-sm text-gray-700">{{ r.last_three_digit }}</td>

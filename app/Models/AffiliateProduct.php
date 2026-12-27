@@ -9,7 +9,10 @@ class AffiliateProduct extends Model
 {
     protected $fillable = [
         'platform_id',
+        'item_type',
         'title',
+        'item_code',
+        'price',
         'description',
         'image_url',
         'affiliate_url',
@@ -19,6 +22,7 @@ class AffiliateProduct extends Model
     ];
 
     protected $casts = [
+        'price' => 'integer',
         'sort_order' => 'integer',
         'is_active' => 'boolean',
         'click_count' => 'integer',

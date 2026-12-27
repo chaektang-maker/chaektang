@@ -4,6 +4,7 @@ import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import TextInput from '@/Components/TextInput.vue';
+import { formatThaiDate } from '@/utils/thaiDate';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 
 const props = defineProps({
@@ -61,7 +62,7 @@ const fmtRunning = (arr) => {
                             >
                                 <option value="">ทั้งหมด</option>
                                 <option v-for="d in availableDrawDates" :key="d" :value="d">
-                                    {{ d }}
+                                    งวด {{ formatThaiDate(d) }}
                                 </option>
                             </select>
                         </div>
@@ -86,7 +87,7 @@ const fmtRunning = (arr) => {
                             </thead>
                             <tbody class="bg-white divide-y divide-gray-200">
                                 <tr v-for="n in numbers.data" :key="n.id">
-                                    <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ n.draw_date }}</td>
+                                    <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ formatThaiDate(n.draw_date) }}</td>
                                     <td class="px-6 py-4 text-sm text-gray-700">{{ n.two_digit || '-' }}</td>
                                     <td class="px-6 py-4 text-sm text-gray-700">{{ n.three_digit || '-' }}</td>
                                     <td class="px-6 py-4 text-sm text-gray-700">{{ fmtRunning(n.running_numbers) }}</td>

@@ -23,7 +23,13 @@ const showingNavigationDropdown = ref(false);
                         <div class="flex flex-wrap items-center gap-x-1 gap-y-0">
                             <!-- Logo -->
                             <div class="flex shrink-0 items-center">
-                                <Link :href="($page.props.auth.user?.is_source_owner && !$page.props.auth.user?.is_admin) ? route('backportal.index') : route('backoffice.dashboard')">
+                                <Link
+                                    :href="$page.props.auth.user?.is_admin
+                                        ? route('backoffice.dashboard')
+                                        : ($page.props.auth.user?.is_source_owner
+                                            ? route('backportal.index')
+                                            : ($page.props.auth.user?.is_shop_owner ? route('backportal.shop.index') : route('backoffice.dashboard')))"
+                                >
                                     <ApplicationLogo
                                         class="block h-9 w-auto fill-current text-gray-800"
                                     />
@@ -35,7 +41,7 @@ const showingNavigationDropdown = ref(false);
                                 class="hidden sm:flex sm:flex-wrap sm:items-center sm:gap-x-2 sm:gap-y-1 sm:ms-6"
                             >
                                 <NavLink
-                                    v-if="!$page.props.auth.user?.is_source_owner || $page.props.auth.user?.is_admin"
+                                    v-if="(!$page.props.auth.user?.is_source_owner && !$page.props.auth.user?.is_shop_owner) || $page.props.auth.user?.is_admin"
                                     :href="route('backoffice.dashboard')"
                                     :active="route().current('backoffice.dashboard')"
                                 >
@@ -45,9 +51,17 @@ const showingNavigationDropdown = ref(false);
                                 <NavLink
                                     v-if="$page.props.auth.user?.is_source_owner || $page.props.auth.user?.is_admin"
                                     :href="route('backportal.index')"
-                                    :active="route().current('backportal.*') || route().current('backoffice.my-portal.*')"
+                                    :active="route().current('backportal.index') || route().current('backoffice.my-portal.*')"
                                 >
                                     พอร์ทัลเจ้าสำนัก
+                                </NavLink>
+
+                                <NavLink
+                                    v-if="$page.props.auth.user?.is_shop_owner || $page.props.auth.user?.is_admin"
+                                    :href="route('backportal.shop.index')"
+                                    :active="route().current('backportal.shop.*')"
+                                >
+                                    🏪 พอร์ทัลร้านค้า
                                 </NavLink>
 
                                 <NavLink

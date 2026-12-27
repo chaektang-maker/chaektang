@@ -31,18 +31,18 @@ const submit = () => {
 
 <template>
     <GuestLayout>
-        <Head title="เข้าสู่ระบบพอร์ทัลเจ้าสำนัก & พาร์ทเนอร์ - จิตตัง" />
+        <Head title="เข้าสู่ระบบพอร์ทัลพาร์ทเนอร์ & ร้านค้าสปอนเซอร์ - จิตตัง" />
 
         <div class="w-full max-w-md">
             <div class="text-center mb-8">
                 <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold mb-3">
-                    <span>Partner & Source Owner Portal</span>
+                    <span>Partner & Sponsor Shop Portal</span>
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-2">
-                    พอร์ทัลเจ้าสำนัก & ร้านค้าสายมู
+                    พอร์ทัลพาร์ทเนอร์ & ร้านค้าสปอนเซอร์
                 </h1>
                 <p class="text-sm text-gray-600">
-                    เข้าสู่ระบบเพื่อลงเลขเด็ดประจำงวด แก้ไขช่องทางติดต่อ และจัดการสินค้าสายมูของสำนักคุณ
+                    สำหรับเจ้าสำนัก ร้านเบอร์มงคล ป้ายทะเบียน และร้านค้าสายมู — เข้าสู่ระบบเพื่อลงสินค้า แก้ไขข้อมูล และดูยอดคลิกได้เองตลอด 24 ชม.
                 </p>
             </div>
 
@@ -52,7 +52,7 @@ const submit = () => {
 
             <form @submit.prevent="submit" class="space-y-6">
                 <div>
-                    <InputLabel for="email" value="เบอร์โทรมงคล (10 หลัก) หรือ อีเมลเจ้าสำนัก" class="text-gray-700 font-medium" />
+                    <InputLabel for="email" value="เบอร์โทรศัพท์ (10 หลัก) หรือ อีเมลพาร์ทเนอร์" class="text-gray-700 font-medium" />
                     <TextInput
                         id="email"
                         type="text"
@@ -93,7 +93,7 @@ const submit = () => {
                         :class="{ 'opacity-50 cursor-not-allowed': form.processing }"
                         :disabled="form.processing"
                     >
-                        <span v-if="!form.processing">เข้าสู่พอร์ทัลเจ้าสำนัก</span>
+                        <span v-if="!form.processing">เข้าสู่ระบบพอร์ทัล</span>
                         <span v-else>กำลังเข้าสู่ระบบ...</span>
                     </PrimaryButton>
                 </div>

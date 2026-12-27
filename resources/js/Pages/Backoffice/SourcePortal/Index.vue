@@ -287,7 +287,7 @@ const deleteProduct = (p) => {
                                     สถานะ: สำนักมาตรฐาน
                                 </span>
                                 <span v-if="source.promoted_until" class="text-xs text-yellow-200">
-                                    (โปรโมทถึง {{ source.promoted_until }})
+                                    (โปรโมทถึง {{ formatThaiDate(source.promoted_until) }})
                                 </span>
                             </div>
                             <h3 class="text-2xl sm:text-3xl font-extrabold">

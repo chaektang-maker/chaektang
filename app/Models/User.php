@@ -25,6 +25,7 @@ class User extends Authenticatable
         'password',
         'role',
         'source_id',
+        'platform_id',
     ];
 
     /**
@@ -58,6 +59,14 @@ class User extends Authenticatable
         return $this->belongsTo(Source::class);
     }
 
+    /**
+     * ร้านค้าสปอนเซอร์ (Platform) ที่ user นี้เป็นเจ้าของ (ถ้ามี)
+     */
+    public function platform(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Platform::class);
+    }
+
     public function userVotes(): HasMany
     {
         return $this->hasMany(UserVote::class);
@@ -74,6 +83,22 @@ class User extends Authenticatable
     public function isSourceOwner(): bool
     {
         return (bool) $this->source_id;
+    }
+
+    /**
+     * User นี้เป็นเจ้าของร้านสปอนเซอร์ (เบอร์มงคล / ป้ายทะเบียน / ฮวงจุ้ย) หรือไม่
+     */
+    public function isShopOwner(): bool
+    {
+        return (bool) $this->platform_id;
+    }
+
+    /**
+     * User นี้เป็นพาร์ทเนอร์ฝั่งพอร์ทัล (เจ้าสำนัก หรือ ร้านค้าสปอนเซอร์) หรือไม่
+     */
+    public function isPortalPartner(): bool
+    {
+        return $this->isSourceOwner() || $this->isShopOwner();
     }
 
     /**

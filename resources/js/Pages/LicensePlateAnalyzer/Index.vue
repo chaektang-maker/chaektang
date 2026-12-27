@@ -1,6 +1,7 @@
 <script setup>
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 import ShareButtons from '@/Components/ShareButtons.vue';
+import StockSearchBox from '@/Components/StockSearchBox.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
@@ -658,6 +659,8 @@ const aspectItems = computed(() => {
                         </p>
                     </div>
                 </div>
+                <!-- 🔍 ค้นหาสต็อกป้ายทะเบียนมงคลจากร้านพันธมิตร + ฝากตามหาป้าย (Hot Leads) -->
+                <StockSearchBox item-type="license_plate" />
             </div>
         </div>
     </PublicLayout>

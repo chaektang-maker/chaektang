@@ -5,6 +5,8 @@ import SecondaryButton from '@/Components/SecondaryButton.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import TextInput from '@/Components/TextInput.vue';
 import InputError from '@/Components/InputError.vue';
+import ThaiDatePicker from '@/Components/ThaiDatePicker.vue';
+import { formatThaiDate } from '@/utils/thaiDate';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 
 const props = defineProps({
@@ -28,13 +30,13 @@ const submit = () => {
 </script>
 
 <template>
-    <Head :title="`แก้ไขผลหวย: ${result.draw_date}`" />
+    <Head :title="`แก้ไขผลหวย: ${formatThaiDate(result.draw_date)}`" />
 
     <AuthenticatedLayout>
         <template #header>
             <div class="flex items-center justify-between gap-4">
                 <h2 class="text-xl font-semibold leading-tight text-gray-800">
-                    แก้ไขผลหวย: {{ result.draw_date }}
+                    แก้ไขผลหวย: {{ formatThaiDate(result.draw_date) }}
                 </h2>
                 <Link :href="route('backoffice.results.index')">
                     <SecondaryButton>ย้อนกลับ</SecondaryButton>
@@ -51,8 +53,10 @@ const submit = () => {
                 <div class="bg-white shadow-sm sm:rounded-lg p-6">
                     <form class="space-y-4" @submit.prevent="submit">
                         <div>
-                            <InputLabel value="งวด (วันที่)" />
-                            <TextInput v-model="form.draw_date" type="date" class="mt-1 block w-full" />
+                            <InputLabel value="งวด (วัน / เดือน / พ.ศ.)" />
+                            <div class="mt-1">
+                                <ThaiDatePicker v-model="form.draw_date" :required="true" />
+                            </div>
                             <InputError class="mt-2" :message="form.errors.draw_date" />
                         </div>
 

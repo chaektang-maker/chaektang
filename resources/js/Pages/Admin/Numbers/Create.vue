@@ -5,6 +5,7 @@ import SecondaryButton from '@/Components/SecondaryButton.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import TextInput from '@/Components/TextInput.vue';
 import InputError from '@/Components/InputError.vue';
+import { formatThaiDate } from '@/utils/thaiDate';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 
 const props = defineProps({
@@ -64,7 +65,7 @@ const submit = () => {
                                     :key="d"
                                     :value="d"
                                 >
-                                    {{ d }}
+                                    งวด {{ formatThaiDate(d) }}
                                 </option>
                             </select>
                             <InputError class="mt-2" :message="form.errors.draw_date" />

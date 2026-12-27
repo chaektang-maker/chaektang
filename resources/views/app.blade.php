@@ -19,10 +19,11 @@
         <meta property="og:url" content="{{ config('app.url') }}">
         <meta property="og:title" content="จิตตัง (Jittang) - ตรวจหวย เลขเด็ด & ศาสตร์มงคลครบวงจร">
         <meta property="og:description" content="ตรวจหวยออนไลน์ เลขชนหลายสำนัก สมุดจดหวยตรวจอัตโนมัติ วิเคราะห์เบอร์โทรมงคล ป้ายทะเบียนมงคล บ้านเลขที่มงคล และทำนายฝันฟรี">
-        <meta property="og:image" content="{{ config('app.url') }}/jittang-logo.svg">
+        <meta property="og:image" content="{{ config('app.url') }}/jittang-og.jpg">
+        <meta property="og:image:type" content="image/jpeg">
         <meta property="og:image:width" content="1200">
         <meta property="og:image:height" content="630">
-        <meta property="og:image:alt" content="จิตตัง (Jittang) - Logo">
+        <meta property="og:image:alt" content="จิตตัง (JITTANG.COM) - ศาสตร์มงคล ตรวจหวย เลขมงคลส่วนตัว">
         <meta property="og:locale" content="th_TH">
         <meta property="og:site_name" content="{{ config('app.name', 'จิตตัง') }}">
         
@@ -31,8 +32,8 @@
         <meta name="twitter:url" content="{{ config('app.url') }}">
         <meta name="twitter:title" content="{{ config('app.name', 'จิตตัง') }} - ตรวจหวย เลขเด็ด & ศาสตร์มงคล">
         <meta name="twitter:description" content="ตรวจหวยออนไลน์ เลขชนหลายสำนัก วิเคราะห์เบอร์โทรมงคล ป้ายทะเบียนมงคล บ้านเลขที่มงคล และทำนายฝันฟรี">
-        <meta name="twitter:image" content="{{ config('app.url') }}/jittang-logo.svg">
-        <meta name="twitter:image:alt" content="จิตตัง (Jittang) - Logo">
+        <meta name="twitter:image" content="{{ config('app.url') }}/jittang-og.jpg">
+        <meta name="twitter:image:alt" content="จิตตัง (JITTANG.COM) - ศาสตร์มงคล ตรวจหวย เลขมงคลส่วนตัว">
         
         <!-- Canonical URL -->
         <link rel="canonical" href="{{ config('app.url') }}{{ request()->getPathInfo() }}">
