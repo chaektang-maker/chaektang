@@ -12,6 +12,7 @@ const props = defineProps({
 const isPhone = computed(() => props.itemType === 'phone');
 
 const query = ref('');
+const activeFocusArea = ref('');
 const isSearching = ref(false);
 const searchError = ref('');
 const searchResult = ref(null);
@@ -23,24 +24,45 @@ const wantedError = ref('');
 
 const wantedForm = reactive({
     desired_number: '',
+    focus_areas: [],
     budget: '',
     contact_info: '',
     note: '',
 });
 
+const phoneFocusOptions = [
+    { key: 'finance', label: '💰 การเงิน / ค้าขาย' },
+    { key: 'love', label: '❤️ ความรัก / เมตตา' },
+    { key: 'career', label: '💼 การงาน / บารมี' },
+    { key: 'luck', label: '🍀 โชคลาภ / มังกร-หงส์' },
+    { key: 'health', label: '🛡️ สุขภาพ / มั่นคง' },
+];
+
+const toggleWantedFocus = (key) => {
+    const idx = wantedForm.focus_areas.indexOf(key);
+    if (idx > -1) {
+        wantedForm.focus_areas.splice(idx, 1);
+    } else {
+        wantedForm.focus_areas.push(key);
+    }
+};
+
 const sampleQueries = computed(() =>
     isPhone.value ? ['456', '999', '089', '595'] : ['5888', '9999', '889', '168']
 );
 
-const runSearch = async (overrideQuery = null) => {
+const runSearch = async (overrideQuery = null, focusKey = null) => {
     const target = (overrideQuery !== null ? overrideQuery : query.value).trim();
     if (overrideQuery !== null) {
         query.value = target;
     }
 
-    if (!target) {
+    const selectedFocus = focusKey !== null ? focusKey : '';
+    activeFocusArea.value = selectedFocus;
+
+    if (!target && !selectedFocus) {
         searchError.value = isPhone.value
-            ? 'กรุณากรอกเลขที่ต้องการหา เช่น 456, 999 หรือ 081111'
+            ? 'กรุณากรอกเลขที่ต้องการหา หรือกดเลือกด้านที่อยากเสริมด้านล่าง'
             : 'กรุณากรอกเลขป้ายที่ต้องการหา เช่น 5888, 9999 หรือ กข 889';
         return;
     }
@@ -53,10 +75,14 @@ const runSearch = async (overrideQuery = null) => {
     try {
         const { data } = await axios.post(route('stock.search'), {
             item_type: props.itemType,
-            query: target,
+            query: target || null,
+            focus_area: selectedFocus || null,
         });
         searchResult.value = data;
         wantedForm.desired_number = target;
+        if (selectedFocus && !wantedForm.focus_areas.includes(selectedFocus)) {
+            wantedForm.focus_areas = [selectedFocus];
+        }
         // ถ้าไม่เจอเลขตรง ให้เปิดฟอร์มฝากตามหาอัตโนมัติ
         showWantedForm.value = (data.exact_matches || []).length === 0;
     } catch (error) {
@@ -72,8 +98,10 @@ const submitWanted = async () => {
     wantedError.value = '';
     wantedSuccess.value = '';
 
-    if (!wantedForm.desired_number.trim() || !wantedForm.contact_info.trim()) {
-        wantedError.value = 'กรุณากรอกเลขที่ต้องการ และ LINE ID หรือเบอร์ติดต่อกลับ';
+    if ((!wantedForm.desired_number.trim() && wantedForm.focus_areas.length === 0) || !wantedForm.contact_info.trim()) {
+        wantedError.value = isPhone.value
+            ? 'กรุณาระบุเลขที่อยากได้ (หรือเลือกด้านที่อยากเสริม) และ LINE ID / เบอร์ติดต่อกลับ'
+            : 'กรุณากรอกเลขที่ต้องการ และ LINE ID หรือเบอร์ติดต่อกลับ';
         return;
     }
 
@@ -81,7 +109,8 @@ const submitWanted = async () => {
     try {
         const { data } = await axios.post(route('stock.wanted'), {
             item_type: props.itemType,
-            desired_number: wantedForm.desired_number.trim(),
+            desired_number: wantedForm.desired_number.trim() || null,
+            focus_areas: isPhone.value ? wantedForm.focus_areas : [],
             budget: wantedForm.budget.trim() || null,
             contact_info: wantedForm.contact_info.trim(),
             note: wantedForm.note.trim() || null,
@@ -168,6 +197,29 @@ const formatPrice = (price) => {
                     </p>
                 </form>
             </div>
+
+            <!-- ปุ่มเลือกตาม "ด้านที่อยากเสริม" (สำหรับเบอร์มงคล — กด 1 คลิกคัดเบอร์ตรงโจทย์ทันที) -->
+            <div v-if="isPhone" class="pt-3 border-t border-stone-800 space-y-2">
+                <div class="text-xs font-bold text-amber-300">
+                    หรือเลือกตามด้านที่อยากเสริม (ไม่รู้เลขก็หาได้ — ระบบคัดจากคู่เลขในเบอร์ให้อัตโนมัติ):
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button
+                        v-for="opt in phoneFocusOptions"
+                        :key="opt.key"
+                        type="button"
+                        @click="runSearch('', opt.key)"
+                        :class="[
+                            'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border transition cursor-pointer',
+                            activeFocusArea === opt.key
+                                ? 'bg-amber-400 text-stone-950 border-amber-300 shadow'
+                                : 'bg-stone-800/90 hover:bg-stone-700 text-stone-100 border-stone-700',
+                        ]"
+                    >
+                        {{ opt.label }}
+                    </button>
+                </div>
+            </div>
         </div>
 
         <!-- Results Area -->
@@ -241,6 +293,15 @@ const formatPrice = (price) => {
                                 <p v-if="item.description" class="text-xs text-stone-600 line-clamp-2 mt-1">
                                     {{ item.description }}
                                 </p>
+                                <div v-if="item.matched_pairs?.length" class="flex flex-wrap gap-1 mt-1.5">
+                                    <span
+                                        v-for="mp in item.matched_pairs"
+                                        :key="mp"
+                                        class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold"
+                                    >
+                                        คู่เด่น {{ mp }}
+                                    </span>
+                                </div>
                             </div>
                             <div class="pt-2 border-t border-stone-100 flex items-center justify-between text-xs">
                                 <span class="font-semibold text-stone-500 truncate">{{ item.platform_name }}</span>
@@ -314,48 +375,74 @@ const formatPrice = (price) => {
                 ✅ {{ wantedSuccess }}
             </div>
 
-            <form v-else @submit.prevent="submitWanted" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
-                <div>
-                    <label class="block text-xs font-bold text-stone-700 mb-1">
-                        เลขที่ต้องการตามหา <span class="text-red-600">*</span>
+            <form v-else @submit.prevent="submitWanted" class="space-y-3">
+                <!-- ตัวเลือกด้านที่อยากเสริม (เฉพาะเบอร์มงคล — ให้ร้านช่วยจัดเบอร์ตามโจทย์ชีวิต) -->
+                <div v-if="isPhone" class="space-y-1.5">
+                    <label class="block text-xs font-bold text-stone-700">
+                        เลือกด้านที่อยากเสริมให้ร้านช่วยจัดเบอร์ (เลือกได้หลายด้าน):
                     </label>
-                    <input
-                        v-model="wantedForm.desired_number"
-                        type="text"
-                        required
-                        :placeholder="isPhone ? 'เช่น 0811111111 หรือลงท้าย 456' : 'เช่น 5888 หรือ กข 999'"
-                        class="w-full rounded-xl border-stone-300 text-sm font-bold focus:border-amber-500 focus:ring-amber-500"
-                    />
+                    <div class="flex flex-wrap gap-2">
+                        <button
+                            v-for="opt in phoneFocusOptions"
+                            :key="`wf-${opt.key}`"
+                            type="button"
+                            @click="toggleWantedFocus(opt.key)"
+                            :class="[
+                                'px-3 py-1.5 rounded-xl text-xs font-extrabold border transition cursor-pointer',
+                                wantedForm.focus_areas.includes(opt.key)
+                                    ? 'bg-stone-900 text-amber-300 border-stone-900 shadow-xs'
+                                    : 'bg-white text-stone-700 border-stone-300 hover:bg-amber-100/60',
+                            ]"
+                        >
+                            {{ wantedForm.focus_areas.includes(opt.key) ? '✓ ' : '' }}{{ opt.label }}
+                        </button>
+                    </div>
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-stone-700 mb-1">งบประมาณโดยประมาณ</label>
-                    <input
-                        v-model="wantedForm.budget"
-                        type="text"
-                        :placeholder="isPhone ? 'เช่น ไม่เกิน 5,000 บาท' : 'เช่น 20,000 - 50,000 บาท'"
-                        class="w-full rounded-xl border-stone-300 text-sm focus:border-amber-500 focus:ring-amber-500"
-                    />
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-stone-700 mb-1">
-                        LINE ID หรือ เบอร์โทรติดต่อกลับ <span class="text-red-600">*</span>
-                    </label>
-                    <input
-                        v-model="wantedForm.contact_info"
-                        type="text"
-                        required
-                        placeholder="เช่น Line: @myid หรือ 089-xxx-xxxx"
-                        class="w-full rounded-xl border-stone-300 text-sm focus:border-amber-500 focus:ring-amber-500"
-                    />
-                </div>
-                <div>
-                    <button
-                        type="submit"
-                        :disabled="isSubmittingWanted"
-                        class="w-full py-2.5 px-4 rounded-xl bg-stone-900 hover:bg-stone-800 disabled:opacity-60 text-amber-300 font-extrabold text-sm shadow transition cursor-pointer"
-                    >
-                        {{ isSubmittingWanted ? 'กำลังส่ง...' : 'ส่งคำขอให้ร้านช่วยหา →' }}
-                    </button>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 mb-1">
+                            {{ isPhone ? 'เลขที่ชอบ (ไม่บังคับถ้าเลือกด้านบน)' : 'เลขที่ต้องการตามหา' }}
+                            <span v-if="!isPhone" class="text-red-600">*</span>
+                        </label>
+                        <input
+                            v-model="wantedForm.desired_number"
+                            type="text"
+                            :required="!isPhone"
+                            :placeholder="isPhone ? 'เช่น 081111 หรือเว้นว่างให้ร้านจัดให้' : 'เช่น 5888 หรือ กข 999'"
+                            class="w-full rounded-xl border-stone-300 text-sm font-bold focus:border-amber-500 focus:ring-amber-500"
+                        />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 mb-1">งบประมาณโดยประมาณ</label>
+                        <input
+                            v-model="wantedForm.budget"
+                            type="text"
+                            :placeholder="isPhone ? 'เช่น ไม่เกิน 5,000 บาท' : 'เช่น 20,000 - 50,000 บาท'"
+                            class="w-full rounded-xl border-stone-300 text-sm focus:border-amber-500 focus:ring-amber-500"
+                        />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 mb-1">
+                            LINE ID หรือ เบอร์โทรติดต่อกลับ <span class="text-red-600">*</span>
+                        </label>
+                        <input
+                            v-model="wantedForm.contact_info"
+                            type="text"
+                            required
+                            placeholder="เช่น Line: @myid หรือ 089-xxx-xxxx"
+                            class="w-full rounded-xl border-stone-300 text-sm focus:border-amber-500 focus:ring-amber-500"
+                        />
+                    </div>
+                    <div>
+                        <button
+                            type="submit"
+                            :disabled="isSubmittingWanted"
+                            class="w-full py-2.5 px-4 rounded-xl bg-stone-900 hover:bg-stone-800 disabled:opacity-60 text-amber-300 font-extrabold text-sm shadow transition cursor-pointer"
+                        >
+                            {{ isSubmittingWanted ? 'กำลังส่ง...' : (isPhone ? 'ให้ร้านช่วยจัดเบอร์ให้ →' : 'ส่งคำขอให้ร้านช่วยหา →') }}
+                        </button>
+                    </div>
                 </div>
             </form>
 

@@ -295,7 +295,7 @@ const formatThaiDate = (dateString) => {
                                 class="flex flex-col items-center justify-center p-4 rounded-xl bg-purple-50 border-2 border-purple-200 text-purple-900 font-bold hover:bg-purple-100 transition-all"
                             >
                                 <span class="text-2xl mb-1">🔮</span>
-                                <span class="text-sm">ทำนายฝันตีเลข AI</span>
+                                <span class="text-sm">ทำนายฝันตีเลข</span>
                                 <span class="text-[11px] text-purple-700 font-normal mt-0.5">วิเคราะห์เลขมงคลจากความฝัน</span>
                             </Link>
                         </div>

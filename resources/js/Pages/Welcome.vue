@@ -156,10 +156,10 @@ const heroTools = [
         featured: false,
     },
     {
-        title: 'ทำนายฝัน AI',
+        title: 'ทำนายฝัน',
         subtitle: 'ตีความฝันพร้อมเลขเด่น',
         routeName: 'dream-interpretation.index',
-        tag: 'AI',
+        tag: 'ตำราไทย',
         featured: false,
     },
 ];

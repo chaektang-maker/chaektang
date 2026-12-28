@@ -522,6 +522,9 @@ const saveProfile = () => {
                                             งบ: {{ lead.budget }}
                                         </span>
                                     </div>
+                                    <div v-if="lead.note" class="text-xs font-semibold text-amber-900 bg-amber-50 inline-block px-2.5 py-0.5 rounded-lg border border-amber-200">
+                                        📝 {{ lead.note }}
+                                    </div>
                                     <div class="text-sm font-bold text-gray-900">
                                         📞 ช่องทางติดต่อลูกค้า: <span class="text-indigo-700 select-all">{{ lead.contact_info }}</span>
                                     </div>
