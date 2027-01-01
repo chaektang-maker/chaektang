@@ -124,7 +124,7 @@ class HandleInertiaRequests extends Middleware
                     'has_pending_vip_request' => $hasPendingVipRequest,
                 ] : null,
             ],
-            'contactInfo' => config('services.contact'),
+            'contactInfo' => \App\Services\SiteSettingService::getContactInfo(),
         ];
     }
 }

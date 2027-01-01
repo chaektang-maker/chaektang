@@ -256,9 +256,10 @@ Route::middleware('auth:web')->group(function () {
             Route::post('customers/{customer}/reset-link', [\App\Http\Controllers\Backoffice\CustomerAdminController::class, 'generateResetLink'])->name('customers.reset-link');
             Route::post('customers/{customer}/reset-password', [\App\Http\Controllers\Backoffice\CustomerAdminController::class, 'resetPassword'])->name('customers.reset-password');
 
-            // เครื่องมือจัดการระบบ & บำรุงรักษา (Clear Cache, Migrate, NPM Build)
+            // เครื่องมือจัดการระบบ & บำรุงรักษา (Clear Cache, Migrate, NPM Build, ตั้งค่าติดต่อ/Footer)
             Route::get('system', [\App\Http\Controllers\Backoffice\SystemMaintenanceController::class, 'index'])->name('system.index');
             Route::post('system/run', [\App\Http\Controllers\Backoffice\SystemMaintenanceController::class, 'runAction'])->name('system.run');
+            Route::post('system/contact', [\App\Http\Controllers\Backoffice\SystemMaintenanceController::class, 'updateContactSettings'])->name('system.contact');
         });
     });
 });

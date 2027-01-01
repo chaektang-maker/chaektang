@@ -9,6 +9,10 @@ const contact = computed(() => page.props.contactInfo || {
     line_url: 'https://line.me/ti/p/~@jittang',
     phone: '083-487-1695',
     email: 'jittang@gmail.com',
+    facebook_url: '',
+    tiktok_url: '',
+    footer_description: '',
+    footer_disclaimer: '',
 });
 </script>
 
@@ -21,7 +25,7 @@ const contact = computed(() => page.props.contactInfo || {
                         <BrandLogo dark size="md" />
                     </div>
                     <p class="text-sm text-stone-400 leading-relaxed">
-                        จิตตัง (Jittang) — นานาจิตตัง รวมศาสตร์มงคล ตรวจหวย เลขชนหลายสำนัก สมุดจดหวยส่วนตัว วิเคราะห์เบอร์โทร ป้ายทะเบียน และบ้านเลขที่มงคลฟรี
+                        {{ contact.footer_description || 'จิตตัง (Jittang) — นานาจิตตัง รวมศาสตร์มงคล ตรวจหวย เลขชนหลายสำนัก สมุดจดหวยส่วนตัว วิเคราะห์เบอร์โทร ป้ายทะเบียน และบ้านเลขที่มงคลฟรี' }}
                     </p>
                 </div>
                 <div>
@@ -47,22 +51,30 @@ const contact = computed(() => page.props.contactInfo || {
                 <div>
                     <h3 class="text-white font-semibold mb-4">ติดต่อเรา</h3>
                     <ul class="space-y-2 text-sm">
-                        <li>
+                        <li v-if="contact.line_url">
                             <a :href="contact.line_url" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:text-emerald-300 font-bold transition-colors">
-                                LINE Official: {{ contact.line_id }}
+                                LINE Official: {{ contact.line_id || 'แอดไลน์' }}
                             </a>
                         </li>
-                        <li>โทรศัพท์: {{ contact.phone }}</li>
-                        <li>อีเมล: {{ contact.email }}</li>
+                        <li v-if="contact.phone">โทรศัพท์: {{ contact.phone }}</li>
+                        <li v-if="contact.email">อีเมล: {{ contact.email }}</li>
+                        <li v-if="contact.facebook_url">
+                            <a :href="contact.facebook_url" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:text-sky-300 font-semibold transition-colors">
+                                Facebook Page ↗
+                            </a>
+                        </li>
+                        <li v-if="contact.tiktok_url">
+                            <a :href="contact.tiktok_url" target="_blank" rel="noopener noreferrer" class="text-pink-400 hover:text-pink-300 font-semibold transition-colors">
+                                TikTok Official ↗
+                            </a>
+                        </li>
                     </ul>
                 </div>
             </div>
             <div class="border-t border-stone-800 mt-8 pt-8 text-xs text-stone-400 space-y-3">
                 <div class="bg-stone-900/80 rounded-xl p-4 border border-stone-800 text-stone-300 leading-relaxed">
                     <strong class="text-amber-400">ข้อตกลงและคำเตือน (Disclaimer):</strong>
-                    เว็บไซต์ jittang.com (จิตตัง) จัดทำขึ้นเพื่อให้บริการตรวจผลสลากกินแบ่งรัฐบาล ประมวลผลสถิติย้อนหลัง และนำเสนอศาสตร์เลขมงคลเพื่อความบันเทิงและเป็นแนวทางประกอบการตัดสินใจเท่านั้น
-                    <strong>ทางเว็บไซต์ไม่มีระบบรับแทงหวย และไม่สนับสนุนการพนันหรือสิ่งผิดกฎหมายทุกชนิด</strong>
-                    ข้อมูลตัวเลขและคำทำนายทั้งหมดเป็นความเชื่อส่วนบุคคล (นานาจิตตัง) โปรดใช้วิจารณญาณในการรับชม
+                    {{ contact.footer_disclaimer || 'เว็บไซต์ jittang.com (จิตตัง) จัดทำขึ้นเพื่อให้บริการตรวจผลสลากกินแบ่งรัฐบาล ประมวลผลสถิติย้อนหลัง และนำเสนอศาสตร์เลขมงคลเพื่อความบันเทิงและเป็นแนวทางประกอบการตัดสินใจเท่านั้น ทางเว็บไซต์ไม่มีระบบรับแทงหวย และไม่สนับสนุนการพนันหรือสิ่งผิดกฎหมายทุกชนิด ข้อมูลตัวเลขและคำทำนายทั้งหมดเป็นความเชื่อส่วนบุคคล (นานาจิตตัง) โปรดใช้วิจารณญาณในการรับชม' }}
                 </div>
                 <p class="text-center text-sm">&copy; {{ new Date().getFullYear() }} จิตตัง (jittang.com) สงวนลิขสิทธิ์</p>
             </div>

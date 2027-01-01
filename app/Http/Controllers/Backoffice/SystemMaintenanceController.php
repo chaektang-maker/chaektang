@@ -74,9 +74,42 @@ class SystemMaintenanceController extends Controller
                 'log_file_size' => $logFileSize,
                 'vip_enabled' => SiteSettingService::isVipEnabled(),
             ],
+            'contactSettings' => SiteSettingService::getContactInfo(),
             'recentLogs' => $recentLogs,
             'commandResult' => session('command_result'),
         ]);
+    }
+
+    /**
+     * บันทึกการตั้งค่าข้อมูลติดต่อ & Footer หน้าเว็บไซต์ (อัปเดตทั้ง Footer, ปุ่มลอย และ /advertise)
+     */
+    public function updateContactSettings(Request $request)
+    {
+        if (!$request->user() || !$request->user()->isAdmin()) {
+            abort(403);
+        }
+
+        $validated = $request->validate([
+            'line_id' => 'nullable|string|max:100',
+            'line_url' => 'nullable|url|max:500',
+            'phone' => 'nullable|string|max:50',
+            'email' => 'nullable|email|max:150',
+            'facebook_url' => 'nullable|url|max:500',
+            'tiktok_url' => 'nullable|url|max:500',
+            'footer_description' => 'nullable|string|max:600',
+            'footer_disclaimer' => 'nullable|string|max:1200',
+        ], [
+            'line_url.url' => 'ลิงก์ LINE OA ต้องขึ้นต้นด้วย https:// เช่น https://lin.ee/...',
+            'email.email' => 'รูปแบบอีเมลไม่ถูกต้อง',
+            'facebook_url.url' => 'ลิงก์ Facebook ต้องขึ้นต้นด้วย https://',
+            'tiktok_url.url' => 'ลิงก์ TikTok ต้องขึ้นต้นด้วย https://',
+        ]);
+
+        SiteSettingService::saveContactInfo($validated);
+
+        return redirect()
+            ->route('backoffice.system.index')
+            ->with('success', 'บันทึกข้อมูลติดต่อ & Footer เรียบร้อยแล้ว (อัปเดตทั้งหน้าเว็บทันที)');
     }
 
     /**
@@ -133,12 +166,38 @@ class SystemMaintenanceController extends Controller
                 case 'npm_build':
                     $title = 'รัน Build Frontend (npm run build)';
                     @set_time_limit(180);
-                    $npmCmd = PHP_OS_FAMILY === 'Windows' ? 'npm.cmd run build' : 'npm run build';
-                    $result = Process::path(base_path())->timeout(180)->run($npmCmd);
+
+                    [$npmExecutable, $extraPathDir] = $this->resolveNpmExecutable();
+                    $baseEnv = getenv();
+                    if (!is_array($baseEnv)) {
+                        $baseEnv = [];
+                    }
+                    if (PHP_OS_FAMILY === 'Windows') {
+                        // Node.js 22+ บน Windows ต้องมี SystemRoot เพื่อโหลด Windows Crypto API (CSPRNG)
+                        $baseEnv['SystemRoot'] = $baseEnv['SystemRoot'] ?? ($baseEnv['SYSTEMROOT'] ?? 'C:\\Windows');
+                        $baseEnv['COMSPEC'] = $baseEnv['COMSPEC'] ?? ($baseEnv['ComSpec'] ?? 'C:\\Windows\\system32\\cmd.exe');
+                        $baseEnv['TEMP'] = $baseEnv['TEMP'] ?? sys_get_temp_dir();
+                        $baseEnv['TMP'] = $baseEnv['TMP'] ?? sys_get_temp_dir();
+                    }
+                    if ($extraPathDir) {
+                        $sep = PHP_OS_FAMILY === 'Windows' ? ';' : ':';
+                        $currentPath = (string) ($baseEnv['PATH'] ?? $baseEnv['Path'] ?? '');
+                        $newPath = $extraPathDir . ($currentPath !== '' ? $sep . $currentPath : '');
+                        $baseEnv['PATH'] = $newPath;
+                        if (PHP_OS_FAMILY === 'Windows') {
+                            $baseEnv['Path'] = $newPath;
+                        }
+                    }
+
+                    $cmdArray = [$npmExecutable, 'run', 'build'];
+                    $result = Process::path(base_path())
+                        ->timeout(180)
+                        ->env($baseEnv)
+                        ->run($cmdArray);
                     $stdOut = trim($result->output());
                     $errOut = trim($result->errorOutput());
 
-                    $outputLines[] = "> {$npmCmd}";
+                    $outputLines[] = "> {$npmExecutable} run build";
                     if ($stdOut !== '') {
                         $outputLines[] = $stdOut;
                     }
@@ -197,5 +256,40 @@ class SystemMaintenanceController extends Controller
                 'output' => implode("\n\n", $outputLines),
                 'executed_at' => now()->format('d/m/Y H:i:s'),
             ]);
+    }
+
+    /**
+     * ค้นหาพาธของ npm อัตโนมัติทั้งบน Windows (XAMPP/Node) และ Linux/Plesk
+     * @return array{0: string, 1: ?string} [npmExecutable, extraBinDirToPrependToPath]
+     */
+    private function resolveNpmExecutable(): array
+    {
+        if (PHP_OS_FAMILY === 'Windows') {
+            $candidates = [
+                'C:\\Program Files\\nodejs\\npm.cmd',
+                'C:\\Program Files (x86)\\nodejs\\npm.cmd',
+            ];
+            foreach ($candidates as $path) {
+                if (File::exists($path)) {
+                    return [$path, dirname($path)];
+                }
+            }
+            return ['npm.cmd', null];
+        }
+
+        // Linux / Plesk (เช็ก Plesk Node extension ก่อน ตามด้วยพาธมาตรฐาน)
+        $pleskBins = glob('/opt/plesk/node/*/bin/npm') ?: [];
+        if (!empty($pleskBins)) {
+            rsort($pleskBins); // เลือกเวอร์ชันล่าสุด
+            return [$pleskBins[0], dirname($pleskBins[0])];
+        }
+
+        foreach (['/usr/local/bin/npm', '/usr/bin/npm'] as $path) {
+            if (File::exists($path)) {
+                return [$path, dirname($path)];
+            }
+        }
+
+        return ['npm', null];
     }
 }

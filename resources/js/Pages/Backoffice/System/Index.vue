@@ -1,10 +1,14 @@
 <script setup>
 import { ref } from 'vue';
-import { Head, router, usePage } from '@inertiajs/vue3';
+import { Head, router, useForm, usePage } from '@inertiajs/vue3';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 
 const props = defineProps({
     systemInfo: {
+        type: Object,
+        default: () => ({}),
+    },
+    contactSettings: {
         type: Object,
         default: () => ({}),
     },
@@ -17,6 +21,23 @@ const props = defineProps({
         default: null,
     },
 });
+
+const contactForm = useForm({
+    line_id: props.contactSettings?.line_id || '',
+    line_url: props.contactSettings?.line_url || '',
+    phone: props.contactSettings?.phone || '',
+    email: props.contactSettings?.email || '',
+    facebook_url: props.contactSettings?.facebook_url || '',
+    tiktok_url: props.contactSettings?.tiktok_url || '',
+    footer_description: props.contactSettings?.footer_description || '',
+    footer_disclaimer: props.contactSettings?.footer_disclaimer || '',
+});
+
+const saveContactSettings = () => {
+    contactForm.post(route('backoffice.system.contact'), {
+        preserveScroll: true,
+    });
+};
 
 const page = usePage();
 const runningAction = ref('');
@@ -144,6 +165,120 @@ const runCommand = (action, confirmMessage = '') => {
                         <span v-else-if="systemInfo.vip_enabled">🎁 กดปิดโหมด VIP (เปิดฟรีทั้งหมด)</span>
                         <span v-else>👑 กดเปิดโหมด VIP กลับมาใช้งาน</span>
                     </button>
+                </div>
+
+                <!-- 1.5 ตั้งค่าข้อมูลติดต่อ & Footer หน้าเว็บไซต์ -->
+                <div class="bg-white rounded-2xl shadow-sm border-2 border-indigo-200 overflow-hidden">
+                    <div class="px-6 py-4 bg-indigo-50 border-b border-indigo-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-lg font-extrabold text-gray-900">
+                                📞 ตั้งค่าข้อมูลติดต่อ & Footer หน้าเว็บไซต์ (Site Config)
+                            </h3>
+                            <p class="text-xs text-indigo-900 mt-0.5">
+                                แก้ไขทีเดียวอัปเดตพร้อมกันทั้ง <strong>Footer ทุกหน้า</strong>, <strong>ปุ่มแชทลอยมุมขวาล่าง</strong>, และ <strong>หน้าลงโฆษณา (/advertise)</strong> โดยไม่ต้องแก้ไฟล์ `.env`
+                            </p>
+                        </div>
+                    </div>
+
+                    <form @submit.prevent="saveContactSettings" class="p-6 space-y-5">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">LINE Official ID (ชื่อแสดงผล)</label>
+                                <input
+                                    v-model="contactForm.line_id"
+                                    type="text"
+                                    placeholder="เช่น @jittang"
+                                    class="w-full rounded-xl border-gray-300 text-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                />
+                                <p v-if="contactForm.errors.line_id" class="text-xs text-red-600 mt-1">{{ contactForm.errors.line_id }}</p>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">ลิงก์แอด LINE OA (URL)</label>
+                                <input
+                                    v-model="contactForm.line_url"
+                                    type="url"
+                                    placeholder="เช่น https://lin.ee/xxxxxxx"
+                                    class="w-full rounded-xl border-gray-300 text-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                />
+                                <p v-if="contactForm.errors.line_url" class="text-xs text-red-600 mt-1">{{ contactForm.errors.line_url }}</p>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">เบอร์โทรศัพท์ติดต่อ</label>
+                                <input
+                                    v-model="contactForm.phone"
+                                    type="text"
+                                    placeholder="เช่น 08x-xxx-xxxx"
+                                    class="w-full rounded-xl border-gray-300 text-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                />
+                                <p v-if="contactForm.errors.phone" class="text-xs text-red-600 mt-1">{{ contactForm.errors.phone }}</p>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">อีเมลติดต่อ</label>
+                                <input
+                                    v-model="contactForm.email"
+                                    type="email"
+                                    placeholder="เช่น contact@jittang.com"
+                                    class="w-full rounded-xl border-gray-300 text-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                />
+                                <p v-if="contactForm.errors.email" class="text-xs text-red-600 mt-1">{{ contactForm.errors.email }}</p>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">ลิงก์เพจ Facebook (ไม่บังคับ)</label>
+                                <input
+                                    v-model="contactForm.facebook_url"
+                                    type="url"
+                                    placeholder="https://www.facebook.com/..."
+                                    class="w-full rounded-xl border-gray-300 text-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                />
+                                <p v-if="contactForm.errors.facebook_url" class="text-xs text-red-600 mt-1">{{ contactForm.errors.facebook_url }}</p>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">ลิงก์ช่อง TikTok (ไม่บังคับ)</label>
+                                <input
+                                    v-model="contactForm.tiktok_url"
+                                    type="url"
+                                    placeholder="https://www.tiktok.com/@..."
+                                    class="w-full rounded-xl border-gray-300 text-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                />
+                                <p v-if="contactForm.errors.tiktok_url" class="text-xs text-red-600 mt-1">{{ contactForm.errors.tiktok_url }}</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">คำอธิบายแบรนด์ใต้โลโก้ (Footer)</label>
+                                <textarea
+                                    v-model="contactForm.footer_description"
+                                    rows="3"
+                                    class="w-full rounded-xl border-gray-300 text-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                ></textarea>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">ข้อความข้อตกลงและคำเตือน (Disclaimer ท้ายเว็บ)</label>
+                                <textarea
+                                    v-model="contactForm.footer_disclaimer"
+                                    rows="3"
+                                    class="w-full rounded-xl border-gray-300 text-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                ></textarea>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-end">
+                            <button
+                                type="submit"
+                                :disabled="contactForm.processing"
+                                class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-extrabold text-sm shadow transition cursor-pointer"
+                            >
+                                {{ contactForm.processing ? 'กำลังบันทึก...' : '💾 บันทึกข้อมูลติดต่อ & Footer' }}
+                            </button>
+                        </div>
+                    </form>
                 </div>
 
                 <!-- 2. ปุ่มคำสั่งหลัก 1-Click (Clear Cache / Clear Config / Migrate / NPM Build) -->
