@@ -1,0 +1,9 @@
+กรอกตามนี้ครบทุกช่องได้เลยครับ:
+
+Choose Billing Cycle: คงไว้ที่ 950.00 THB Monthly
+Hostname: กรอก sv1.jittang.com
+Root Password: ตั้งรหัสผ่านเอง (12 ตัวขึ้นไป มีตัวพิมพ์ใหญ่ ตัวเล็ก ตัวเลข และสัญลักษณ์ เช่น JitTang@2570!) แล้วจดเก็บไว้ให้ดี
+NS1 Prefix: กรอก ns1
+NS2 Prefix: กรอก ns2
+Control Panel: คงไว้ที่ Plesk 10 domains (ฟรี)
+Available Addons: ติ๊กถูก Free / Remote FTP Backup 80GB ไว้ (ฟรี)
