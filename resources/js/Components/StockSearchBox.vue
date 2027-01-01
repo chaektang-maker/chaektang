@@ -13,6 +13,7 @@ const isPhone = computed(() => props.itemType === 'phone');
 
 const query = ref('');
 const activeFocusArea = ref('');
+const selectedBirthDay = ref('');
 const isSearching = ref(false);
 const searchError = ref('');
 const searchResult = ref(null);
@@ -25,6 +26,7 @@ const wantedError = ref('');
 const wantedForm = reactive({
     desired_number: '',
     focus_areas: [],
+    birth_day: '',
     budget: '',
     contact_info: '',
     note: '',
@@ -37,6 +39,28 @@ const phoneFocusOptions = [
     { key: 'luck', label: '🍀 โชคลาภ / มังกร-หงส์' },
     { key: 'health', label: '🛡️ สุขภาพ / มั่นคง' },
 ];
+
+const plateFocusOptions = [
+    { key: 'auction', label: '💎 ป้ายเลขสวย / ประมูล' },
+    { key: 'safety', label: '🛡️ แคล้วคลาด / ปลอดภัย' },
+    { key: 'wealth', label: '💰 ค้าขาย / โชคลาภ' },
+    { key: 'prestige', label: '👑 บารมี / ผู้บริหาร' },
+];
+
+const birthDayOptions = [
+    { key: 'sunday', label: 'วันอาทิตย์' },
+    { key: 'monday', label: 'วันจันทร์' },
+    { key: 'tuesday', label: 'วันอังคาร' },
+    { key: 'wednesday_day', label: 'วันพุธ (กลางวัน)' },
+    { key: 'wednesday_night', label: 'วันพุธ (กลางคืน)' },
+    { key: 'thursday', label: 'วันพฤหัสบดี' },
+    { key: 'friday', label: 'วันศุกร์' },
+    { key: 'saturday', label: 'วันเสาร์' },
+];
+
+const activeFocusOptions = computed(() =>
+    isPhone.value ? phoneFocusOptions : plateFocusOptions
+);
 
 const toggleWantedFocus = (key) => {
     const idx = wantedForm.focus_areas.indexOf(key);
@@ -51,19 +75,23 @@ const sampleQueries = computed(() =>
     isPhone.value ? ['456', '999', '089', '595'] : ['5888', '9999', '889', '168']
 );
 
-const runSearch = async (overrideQuery = null, focusKey = null) => {
+const runSearch = async (overrideQuery = null, focusKey = null, birthDayOverride = null) => {
     const target = (overrideQuery !== null ? overrideQuery : query.value).trim();
     if (overrideQuery !== null) {
         query.value = target;
     }
 
-    const selectedFocus = focusKey !== null ? focusKey : '';
-    activeFocusArea.value = selectedFocus;
+    const selectedFocus = focusKey !== null ? focusKey : activeFocusArea.value;
+    if (focusKey !== null) {
+        activeFocusArea.value = focusKey;
+    }
 
-    if (!target && !selectedFocus) {
+    const birthDayVal = birthDayOverride !== null ? birthDayOverride : selectedBirthDay.value;
+
+    if (!target && !selectedFocus && !birthDayVal) {
         searchError.value = isPhone.value
             ? 'กรุณากรอกเลขที่ต้องการหา หรือกดเลือกด้านที่อยากเสริมด้านล่าง'
-            : 'กรุณากรอกเลขป้ายที่ต้องการหา เช่น 5888, 9999 หรือ กข 889';
+            : 'กรุณากรอกเลขป้ายที่ต้องการหา หรือเลือกแนวป้าย/วันเกิดด้านล่าง';
         return;
     }
 
@@ -77,11 +105,15 @@ const runSearch = async (overrideQuery = null, focusKey = null) => {
             item_type: props.itemType,
             query: target || null,
             focus_area: selectedFocus || null,
+            birth_day: !isPhone.value ? (birthDayVal || null) : null,
         });
         searchResult.value = data;
         wantedForm.desired_number = target;
         if (selectedFocus && !wantedForm.focus_areas.includes(selectedFocus)) {
             wantedForm.focus_areas = [selectedFocus];
+        }
+        if (birthDayVal) {
+            wantedForm.birth_day = birthDayVal;
         }
         // ถ้าไม่เจอเลขตรง ให้เปิดฟอร์มฝากตามหาอัตโนมัติ
         showWantedForm.value = (data.exact_matches || []).length === 0;
@@ -98,10 +130,11 @@ const submitWanted = async () => {
     wantedError.value = '';
     wantedSuccess.value = '';
 
-    if ((!wantedForm.desired_number.trim() && wantedForm.focus_areas.length === 0) || !wantedForm.contact_info.trim()) {
-        wantedError.value = isPhone.value
-            ? 'กรุณาระบุเลขที่อยากได้ (หรือเลือกด้านที่อยากเสริม) และ LINE ID / เบอร์ติดต่อกลับ'
-            : 'กรุณากรอกเลขที่ต้องการ และ LINE ID หรือเบอร์ติดต่อกลับ';
+    if (
+        (!wantedForm.desired_number.trim() && wantedForm.focus_areas.length === 0 && !wantedForm.birth_day) ||
+        !wantedForm.contact_info.trim()
+    ) {
+        wantedError.value = 'กรุณาระบุเลขที่อยากได้ (หรือเลือกด้านที่อยากเสริม/วันเกิด) และ LINE ID / เบอร์ติดต่อกลับ';
         return;
     }
 
@@ -110,7 +143,8 @@ const submitWanted = async () => {
         const { data } = await axios.post(route('stock.wanted'), {
             item_type: props.itemType,
             desired_number: wantedForm.desired_number.trim() || null,
-            focus_areas: isPhone.value ? wantedForm.focus_areas : [],
+            focus_areas: wantedForm.focus_areas,
+            birth_day: !isPhone.value ? (wantedForm.birth_day || null) : null,
             budget: wantedForm.budget.trim() || null,
             contact_info: wantedForm.contact_info.trim(),
             note: wantedForm.note.trim() || null,
@@ -198,17 +232,19 @@ const formatPrice = (price) => {
                 </form>
             </div>
 
-            <!-- ปุ่มเลือกตาม "ด้านที่อยากเสริม" (สำหรับเบอร์มงคล — กด 1 คลิกคัดเบอร์ตรงโจทย์ทันที) -->
-            <div v-if="isPhone" class="pt-3 border-t border-stone-800 space-y-2">
+            <!-- ปุ่มเลือกตาม "ด้านที่อยากเสริม" (รองรับทั้งเบอร์มงคล & ป้ายทะเบียนมงคล) -->
+            <div class="pt-3 border-t border-stone-800 space-y-2.5">
                 <div class="text-xs font-bold text-amber-300">
-                    หรือเลือกตามด้านที่อยากเสริม (ไม่รู้เลขก็หาได้ — ระบบคัดจากคู่เลขในเบอร์ให้อัตโนมัติ):
+                    {{ isPhone
+                        ? 'หรือเลือกตามด้านที่อยากเสริม (ไม่รู้เลขก็หาได้ — ระบบคัดจากคู่เลขในเบอร์ให้อัตโนมัติ):'
+                        : 'หรือเลือกแนวป้ายที่ต้องการ / กรองปลอดอักษรกาลกิณีตามวันเกิด:' }}
                 </div>
-                <div class="flex flex-wrap gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                     <button
-                        v-for="opt in phoneFocusOptions"
+                        v-for="opt in activeFocusOptions"
                         :key="opt.key"
                         type="button"
-                        @click="runSearch('', opt.key)"
+                        @click="runSearch('', activeFocusArea === opt.key ? '' : opt.key)"
                         :class="[
                             'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border transition cursor-pointer',
                             activeFocusArea === opt.key
@@ -218,6 +254,19 @@ const formatPrice = (price) => {
                     >
                         {{ opt.label }}
                     </button>
+
+                    <!-- ตัวกรองปลอดอักษรกาลกิณีตามวันเกิด (เฉพาะป้ายทะเบียน) -->
+                    <select
+                        v-if="!isPhone"
+                        v-model="selectedBirthDay"
+                        @change="runSearch(query, activeFocusArea, selectedBirthDay)"
+                        class="rounded-xl border border-amber-400/50 bg-stone-900 text-amber-200 text-xs sm:text-sm font-bold py-2 pl-3 pr-8 focus:border-amber-400 focus:ring-amber-400"
+                    >
+                        <option value="">📅 ปลอดกาลกิณีวันเกิด (ทั้งหมด)</option>
+                        <option v-for="bd in birthDayOptions" :key="bd.key" :value="bd.key">
+                            ปลอดกาลกิณี {{ bd.label }}
+                        </option>
+                    </select>
                 </div>
             </div>
         </div>
@@ -299,7 +348,7 @@ const formatPrice = (price) => {
                                         :key="mp"
                                         class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold"
                                     >
-                                        คู่เด่น {{ mp }}
+                                        {{ isPhone ? `คู่เด่น ${mp}` : mp }}
                                     </span>
                                 </div>
                             </div>
@@ -376,14 +425,16 @@ const formatPrice = (price) => {
             </div>
 
             <form v-else @submit.prevent="submitWanted" class="space-y-3">
-                <!-- ตัวเลือกด้านที่อยากเสริม (เฉพาะเบอร์มงคล — ให้ร้านช่วยจัดเบอร์ตามโจทย์ชีวิต) -->
-                <div v-if="isPhone" class="space-y-1.5">
+                <!-- ตัวเลือกด้านที่อยากเสริม + วันเกิด (รองรับทั้งเบอร์มงคลและป้ายทะเบียน) -->
+                <div class="space-y-1.5">
                     <label class="block text-xs font-bold text-stone-700">
-                        เลือกด้านที่อยากเสริมให้ร้านช่วยจัดเบอร์ (เลือกได้หลายด้าน):
+                        {{ isPhone
+                            ? 'เลือกด้านที่อยากเสริมให้ร้านช่วยจัดเบอร์ (เลือกได้หลายด้าน):'
+                            : 'เลือกแนวป้ายที่ต้องการให้ร้านช่วยคัดให้ (เลือกได้หลายด้าน):' }}
                     </label>
-                    <div class="flex flex-wrap gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                         <button
-                            v-for="opt in phoneFocusOptions"
+                            v-for="opt in activeFocusOptions"
                             :key="`wf-${opt.key}`"
                             type="button"
                             @click="toggleWantedFocus(opt.key)"
@@ -396,20 +447,29 @@ const formatPrice = (price) => {
                         >
                             {{ wantedForm.focus_areas.includes(opt.key) ? '✓ ' : '' }}{{ opt.label }}
                         </button>
+
+                        <select
+                            v-if="!isPhone"
+                            v-model="wantedForm.birth_day"
+                            class="rounded-xl border-stone-300 bg-white text-xs font-bold text-stone-800 py-1.5 pl-3 pr-8 focus:border-amber-500 focus:ring-amber-500"
+                        >
+                            <option value="">📅 วันเกิด (ถ้าต้องการปลอดกาลกิณี)</option>
+                            <option v-for="bd in birthDayOptions" :key="`wbd-${bd.key}`" :value="bd.key">
+                                เกิด{{ bd.label }}
+                            </option>
+                        </select>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
                     <div>
                         <label class="block text-xs font-bold text-stone-700 mb-1">
-                            {{ isPhone ? 'เลขที่ชอบ (ไม่บังคับถ้าเลือกด้านบน)' : 'เลขที่ต้องการตามหา' }}
-                            <span v-if="!isPhone" class="text-red-600">*</span>
+                            {{ isPhone ? 'เลขที่ชอบ (ไม่บังคับถ้าเลือกด้านบน)' : 'เลขป้ายที่ชอบ (ไม่บังคับถ้าเลือกแนว/วันเกิด)' }}
                         </label>
                         <input
                             v-model="wantedForm.desired_number"
                             type="text"
-                            :required="!isPhone"
-                            :placeholder="isPhone ? 'เช่น 081111 หรือเว้นว่างให้ร้านจัดให้' : 'เช่น 5888 หรือ กข 999'"
+                            :placeholder="isPhone ? 'เช่น 081111 หรือเว้นว่างให้ร้านจัดให้' : 'เช่น 5888 หรือเว้นว่างให้ร้านคัดให้'"
                             class="w-full rounded-xl border-stone-300 text-sm font-bold focus:border-amber-500 focus:ring-amber-500"
                         />
                     </div>
@@ -440,7 +500,7 @@ const formatPrice = (price) => {
                             :disabled="isSubmittingWanted"
                             class="w-full py-2.5 px-4 rounded-xl bg-stone-900 hover:bg-stone-800 disabled:opacity-60 text-amber-300 font-extrabold text-sm shadow transition cursor-pointer"
                         >
-                            {{ isSubmittingWanted ? 'กำลังส่ง...' : (isPhone ? 'ให้ร้านช่วยจัดเบอร์ให้ →' : 'ส่งคำขอให้ร้านช่วยหา →') }}
+                            {{ isSubmittingWanted ? 'กำลังส่ง...' : (isPhone ? 'ให้ร้านช่วยจัดเบอร์ให้ →' : 'ให้ร้านช่วยคัดป้ายให้ →') }}
                         </button>
                     </div>
                 </div>

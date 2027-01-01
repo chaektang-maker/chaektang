@@ -4,17 +4,17 @@ import { Head, Link } from '@inertiajs/vue3';
 </script>
 
 <template>
-    <Head title="คู่มือการตลาด & สปอนเซอร์ (แยกประเภทสินค้า 1 SKU)" />
+    <Head title="แผนโมเดลหารายได้ & คู่มือการตลาด - จิตตัง" />
 
     <AuthenticatedLayout>
         <template #header>
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <h2 class="text-xl font-bold leading-tight text-gray-900">
-                        📘 คู่มือการตลาด & การลงสินค้าสปอนเซอร์ (เตือนความจำแอดมิน)
+                        💰 แผนโมเดลหารายได้ครบทุกทาง & คู่มือการตลาด (กันลืมแอดมิน)
                     </h2>
                     <p class="text-xs sm:text-sm text-gray-500 mt-0.5">
-                        แนวทางแยกวิธีลงสินค้าแบบ 1 SKU หลายชิ้น (Affiliate ทั่วไป) กับ 1 SKU 1 ชิ้น (เบอร์มงคล / ป้ายทะเบียน) เพื่อไม่ให้เจอปัญหาสินค้าหมด
+                        รวมทุกช่องทางทำเงิน เป้า 50,000 บาท/เดือน, ขั้นตอนรับสปอนเซอร์ `/backshop`, และวิธีลงสินค้าแต่ละประเภท
                     </p>
                 </div>
                 <div class="flex flex-wrap gap-2">
@@ -22,13 +22,19 @@ import { Head, Link } from '@inertiajs/vue3';
                         :href="route('backoffice.platforms.create')"
                         class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition"
                     >
-                        + เพิ่มแพลตฟอร์ม/ร้านสปอนเซอร์
+                        + เพิ่มร้านสปอนเซอร์
                     </Link>
                     <Link
-                        :href="route('backoffice.affiliate-products.create')"
+                        :href="route('backoffice.users.create')"
+                        class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition"
+                    >
+                        + สร้างบัญชีให้ร้าน (/backshop)
+                    </Link>
+                    <Link
+                        :href="route('backportal.shop.index')"
                         class="px-4 py-2 rounded-lg bg-gray-900 hover:bg-gray-800 text-yellow-300 text-xs font-bold shadow-xs transition"
                     >
-                        + เพิ่มการ์ดสินค้า
+                        🏪 เปิดพอร์ทัลร้านค้า
                     </Link>
                 </div>
             </div>
@@ -36,6 +42,122 @@ import { Head, Link } from '@inertiajs/vue3';
 
         <div class="py-8">
             <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-6">
+                <!-- ========================================================= -->
+                <!-- 0. แผนโมเดลหารายได้ครบทุกช่องทาง (เป้า 50,000 บาท/เดือน) -->
+                <!-- ========================================================= -->
+                <div class="rounded-3xl bg-gradient-to-br from-stone-950 via-stone-900 to-amber-950 text-white p-6 sm:p-7 shadow-xl border-2 border-amber-500/60 space-y-6">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-5">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-amber-400 text-stone-950 text-xs font-black mb-2">
+                                MASTER REVENUE PLAYBOOK • จิตตัง (JITTANG.COM)
+                            </span>
+                            <h3 class="text-2xl sm:text-3xl font-black text-white">
+                                โมเดลหารายได้ครบทุกช่องทาง (เป้า 50,000 บาท/เดือน)
+                            </h3>
+                            <p class="text-sm text-stone-300 mt-1">
+                                โมเดล <strong class="text-amber-300">Media & Direct Lead Generation (0% GP)</strong> — ไม่ทำ E-commerce เอง ไม่รับความเสี่ยงสต็อก/คืนเงิน แค่ดึงคนตรงกลุ่มเข้าเว็บแล้วส่งคลิก + Hot Leads ให้ร้านค้า
+                            </p>
+                        </div>
+                        <div class="rounded-2xl bg-white/10 border border-amber-400/40 px-5 py-3 text-center shrink-0">
+                            <div class="text-xs text-amber-200 font-bold">เป้าหมายรายได้รวม</div>
+                            <div class="text-2xl sm:text-3xl font-black text-amber-300">50,000+ บ./ด.</div>
+                            <div class="text-[11px] text-stone-300">ใช้ลูกค้าประจำเพียง ~24 ราย</div>
+                        </div>
+                    </div>
+
+                    <!-- ตารางสรุป 5 ช่องทางรายได้ -->
+                    <div class="overflow-x-auto rounded-2xl bg-white text-gray-900 shadow">
+                        <table class="min-w-full divide-y divide-gray-200 text-sm">
+                            <thead class="bg-gray-100 text-xs font-extrabold text-gray-700 uppercase">
+                                <tr>
+                                    <th class="px-4 py-3 text-left">ช่องทางรายได้</th>
+                                    <th class="px-4 py-3 text-left">สิ่งที่ลูกค้าได้รับ (มีระบบพร้อมแล้ว)</th>
+                                    <th class="px-4 py-3 text-right">ราคา/เดือน</th>
+                                    <th class="px-4 py-3 text-center">เป้าหมาย</th>
+                                    <th class="px-4 py-3 text-right">รวม/เดือน</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                <tr>
+                                    <td class="px-4 py-3 font-extrabold text-amber-900">1. สปอนเซอร์หน้าเครื่องมือเฉพาะทาง<br><span class="text-xs font-normal text-gray-500">เบอร์โทร / ป้ายทะเบียน / บ้านเลขที่</span></td>
+                                    <td class="px-4 py-3 text-xs text-gray-700 leading-relaxed">
+                                        • แสดงในหน้าเป้าหมาย (`display_pages`) + ค้นหาเลขได้ทันที<br>
+                                        • ฟรีพอร์ทัล `/backshop` (Bulk Paste 100 รายการ + ซ่อนขายแล้ว)<br>
+                                        • ได้รับ **🔥 Hot Leads** ลูกค้าฝากจัดเบอร์/คัดป้ายตรงเข้าพอร์ทัล
+                                    </td>
+                                    <td class="px-4 py-3 text-right font-bold whitespace-nowrap">1,500 – 2,500 บ.</td>
+                                    <td class="px-4 py-3 text-center font-semibold">12 ร้าน<br><span class="text-[11px] text-gray-500">(หน้าละ 4 ร้าน)</span></td>
+                                    <td class="px-4 py-3 text-right font-black text-emerald-700 whitespace-nowrap">26,000 บ.</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-4 py-3 font-extrabold text-red-800">2. ปักหมุดสำนักแนะนำ<br><span class="text-xs font-normal text-gray-500">(`/backportal`)</span></td>
+                                    <td class="px-4 py-3 text-xs text-gray-700 leading-relaxed">
+                                        • กรอบทองแถวบนสุดหน้า `/lucky-numbers` + โชว์หน้าแรก<br>
+                                        • ปลดล็อกมินิไซต์โปรไฟล์สำนัก + ลงวัตถุมงคลของตัวเองได้
+                                    </td>
+                                    <td class="px-4 py-3 text-right font-bold whitespace-nowrap">1,200 บ.</td>
+                                    <td class="px-4 py-3 text-center font-semibold">10 สำนัก</td>
+                                    <td class="px-4 py-3 text-right font-black text-emerald-700 whitespace-nowrap">12,000 บ.</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-4 py-3 font-extrabold text-indigo-900">3. สปอนเซอร์เหมาทุกหน้า<br><span class="text-xs font-normal text-gray-500">(All-Page Partner)</span></td>
+                                    <td class="px-4 py-3 text-xs text-gray-700 leading-relaxed">
+                                        • โชว์ทุกหน้าหลัก (หน้าแรก + เลขมงคลส่วนตัว + ทำนายฝัน + บทความ)<br>
+                                        • เหมาะกับแบรนด์ใหญ่สายมู / ร้านทอง / วัตถุมงคล
+                                    </td>
+                                    <td class="px-4 py-3 text-right font-bold whitespace-nowrap">4,000 บ.</td>
+                                    <td class="px-4 py-3 text-center font-semibold">2 ราย</td>
+                                    <td class="px-4 py-3 text-right font-black text-emerald-700 whitespace-nowrap">8,000 บ.</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-4 py-3 font-extrabold text-gray-800">4. Google AdSense<br><span class="text-xs font-normal text-gray-500">(โฆษณาอัตโนมัติ)</span></td>
+                                    <td class="px-4 py-3 text-xs text-gray-700">รายได้เสริมตามยอด Traffic (150,000–200,000 pageviews/เดือน)</td>
+                                    <td class="px-4 py-3 text-right font-bold whitespace-nowrap">~25–35 บ./1K views</td>
+                                    <td class="px-4 py-3 text-center font-semibold">อัตโนมัติ</td>
+                                    <td class="px-4 py-3 text-right font-black text-emerald-700 whitespace-nowrap">4,000 – 6,000 บ.</td>
+                                </tr>
+                                <tr class="bg-amber-50/70">
+                                    <td class="px-4 py-3 font-extrabold text-amber-950">5. รายได้เสริมทางเลือก<br><span class="text-xs font-normal text-gray-600">(เปิด-ปิดได้ตามจังหวะ)</span></td>
+                                    <td class="px-4 py-3 text-xs text-gray-700 leading-relaxed">
+                                        • <strong>Affiliate (Shopee/Lazada):</strong> ใช้เติมพื้นที่ว่างช่วงแรก (ของแต่งบ้านฮวงจุ้ย/วัตถุมงคล)<br>
+                                        • <strong>ระบบสมาชิก VIP:</strong> มีสวิตช์เปิด-ปิดในคลิกเดียวที่ `/backoffice/system` (เปิดใช้เมื่อเว็บมีฐานแฟนคลับแน่นแล้ว)
+                                    </td>
+                                    <td class="px-4 py-3 text-right text-xs font-bold text-gray-600">ตามยอดจริง</td>
+                                    <td class="px-4 py-3 text-center text-xs font-semibold text-gray-600">เสริมรายได้</td>
+                                    <td class="px-4 py-3 text-right font-extrabold text-amber-800 whitespace-nowrap">โบนัสเพิ่ม</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 3 เฟสไต่ระดับ + ขั้นตอนรับสปอนเซอร์ 5 ขั้น -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 text-sm">
+                        <div class="rounded-2xl bg-white/10 border border-white/15 p-5 space-y-3">
+                            <div class="font-extrabold text-amber-300 text-base">📈 แผนไต่ระดับ 1 ปี (อย่าเพิ่งตั้งราคาเต็มตั้งแต่วันแรก)</div>
+                            <ul class="space-y-2 text-xs sm:text-sm text-stone-200 leading-relaxed">
+                                <li><strong class="text-white">เฟส 1 (เดือน 1–3):</strong> ปั้น Traffic (SEO + คลิป TikTok/Reels พาคนมาเช็กฟรี) + ชวนร้านเบอร์/ป้าย/สำนัก <strong>ทดลองลงฟรี 30 วัน</strong> เพื่อเก็บยอดคลิกจริง & Hot Leads</li>
+                                <li><strong class="text-white">เฟส 2 (เดือน 4–6 → เป้า 1–2 หมื่น/ด.):</strong> แคปยอดคลิกจาก `/backportal/shop` ส่งให้ร้านดู ปิดราคา Early Bird <strong>500 – 990 บ./ด. (0% GP)</strong></li>
+                                <li><strong class="text-white">เฟส 3 (เดือน 7–12 → เป้า 5 หมื่น/ด.):</strong> จำกัดหน้าละ 3–4 สล็อตเพื่อไม่ให้แย่งคลิกกัน แล้วปรับราคาเป็น <strong>1,500 – 2,500 บ./ด.</strong></li>
+                            </ul>
+                            <div class="rounded-xl bg-amber-400/15 border border-amber-400/40 p-3 text-xs text-amber-200 leading-relaxed">
+                                <strong>💬 ประโยคขายไม้ตาย (ก็อปส่งให้ร้านได้เลย):</strong><br>
+                                "ลงโปรโมทร้านที่ jittang.com แบบเหมาจ่าย <strong>ไม่หัก GP 0%</strong> ลูกค้ากดทัก LINE ร้านโดยตรง + แถมระบบ `/backshop` ลงเบอร์/ป้ายทีละ 100 รายการเองได้ 24 ชม. + มีลูกค้าฝากจัดเบอร์/ป้าย (Hot Leads) ส่งเข้าพอร์ทัลร้านให้ด้วยครับ!"
+                            </div>
+                        </div>
+
+                        <div class="rounded-2xl bg-white/10 border border-white/15 p-5 space-y-3">
+                            <div class="font-extrabold text-emerald-300 text-base">🛠️ ขั้นตอนรับสปอนเซอร์จริง (5 ขั้น จบใน 1 นาที)</div>
+                            <ol class="list-decimal pl-5 space-y-2 text-xs sm:text-sm text-stone-200 leading-relaxed">
+                                <li><strong>คุยตกลง & รับโอนทาง LINE/Inbox</strong> ให้จบก่อน (กันเว็บพนัน/มิจฉาชีพ)</li>
+                                <li>เข้า <strong>`/backoffice/platforms/create`</strong> → สร้างร้าน + ติ๊กช่อง <strong>`display_pages`</strong> ตามแพ็กเกจที่จ่าย + เปิด `is_active`</li>
+                                <li>เข้า <strong>`/backoffice/users/create`</strong> → ใส่เบอร์โทร/อีเมลลูกค้า, เลือกบทบาท <strong>`Staff`</strong> *(ไม่ต้องติ๊กช่อง Permission ด้านล่าง)*, เลือกช่อง <strong>`🏪 ผูกร้านค้าสปอนเซอร์`</strong></li>
+                                <li>ส่งลิงก์ <strong>`https://jittang.com/backshop`</strong> + ยูสเซอร์ + รหัสผ่าน ให้ลูกค้าเข้าไปลงสินค้าเองได้ 24 ชม.</li>
+                                <li><strong>ครบ 30 วัน:</strong> แคปยอดคลิกจริงไปชวนต่ออายุ (ถ้าไม่ต่ออายุ แค่กดปิด `is_active` ที่ `/backoffice/platforms` ไม่ต้องลบร้านทิ้ง)</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- 1. เปรียบเทียบ 2 ประเภทสินค้า -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <!-- ประเภทที่ 1: 1 SKU หลายชิ้น -->
@@ -80,8 +202,8 @@ import { Head, Link } from '@inertiajs/vue3';
                             </p>
                         </div>
                         <div class="p-6 space-y-4 text-sm text-gray-700 flex-1">
-                            <div class="rounded-xl bg-red-50 border border-red-200 p-3.5 text-xs text-red-900 leading-relaxed">
-                                <strong>⚠️ ข้อควรระวังสำคัญ:</strong> <strong>ห้ามลงเป็นเลขเจาะจงทีละเบอร์/ทีละป้าย</strong> (เช่น ขายเบอร์ 089-456-2456) เพราะถ้าทางร้านขายออกไปแล้วเราไม่รู้ ลูกค้าทักไปแล้วของหมดจะเสียความน่าเชื่อถือ และแอดมินจะเหนื่อยตามลบไม่ไหว
+                            <div class="rounded-xl bg-amber-50 border border-amber-300 p-3.5 text-xs text-amber-950 leading-relaxed">
+                                <strong>✅ อัปเดตระบบใหม่:</strong> ตอนนี้ร้านเบอร์มงคล/ป้ายทะเบียนสามารถล็อกอินเข้า <strong>`/backshop`</strong> มาวางสต็อกทีละ 100 รายการ (Bulk Paste) และกดปุ่ม <strong>"ซ่อน (ขายแล้ว)"</strong> ได้เองตลอด 24 ชม.แล้ว! จึงสามารถลงเลขเจาะจงเพื่อให้ลูกค้าค้นหาในเว็บได้ทันทีโดยแอดมินไม่ต้องตามลบเอง
                             </div>
                             <div>
                                 <div class="font-bold text-gray-900 mb-1">✅ 3 วิธีลงที่ถูกต้อง (ไม่ต้องเช็กสต็อกแทนร้าน):</div>
