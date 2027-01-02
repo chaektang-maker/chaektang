@@ -69,6 +69,11 @@ const statusBadge = (status) => {
                 label: 'เข้าตัวกลับ',
                 cls: 'bg-blue-100 text-blue-800 border-blue-300',
             };
+        case 'running':
+            return {
+                label: 'เข้าเลขวิ่ง',
+                cls: 'bg-indigo-100 text-indigo-800 border-indigo-300',
+            };
         case 'near':
             return {
                 label: 'เฉียด 1 หลัก',
@@ -450,7 +455,7 @@ const statusBadge = (status) => {
                                             {{ row.three_digit }}
                                         </span>
                                     </td>
-                                    <td class="px-5 py-4 whitespace-nowrap text-center text-sm font-bold text-gray-800">
+                                    <td class="px-5 py-4 whitespace-nowrap text-center text-sm font-bold" :class="row.running_hit ? 'text-indigo-700 underline' : 'text-gray-800'">
                                         {{ row.running_numbers }}
                                     </td>
                                     <td class="px-5 py-4 whitespace-nowrap text-center text-xs">

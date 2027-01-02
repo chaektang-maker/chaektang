@@ -152,24 +152,42 @@ class SourceProfileController extends Controller
             $runningHit = false;
 
             if ($res) {
+                $firstPrizeDigits = preg_replace('/\D/', '', (string) ($res->first_prize ?? '')) ?? '';
+                $twoActuals = array_values(array_unique(array_filter([
+                    preg_replace('/\D/', '', (string) ($res->last_two_digit ?? '')),
+                    strlen($firstPrizeDigits) >= 2 ? substr($firstPrizeDigits, -2) : '',
+                ], fn ($v) => strlen($v) === 2)));
+
+                $threeActuals = array_values(array_unique(array_filter([
+                    preg_replace('/\D/', '', (string) ($res->last_three_digit ?? '')),
+                    strlen($firstPrizeDigits) >= 3 ? substr($firstPrizeDigits, -3) : '',
+                ], fn ($v) => strlen($v) === 3)));
+
                 if (!empty($n->two_digit)) {
-                    $twoClass = $trackService->classifyTwoOrThree((string) $n->two_digit, (string) $res->last_two_digit);
+                    $twoClass = $trackService->classifyAgainstMany((string) $n->two_digit, $twoActuals, 2);
                 }
                 if (!empty($n->three_digit)) {
-                    $threeClass = $trackService->classifyTwoOrThree((string) $n->three_digit, (string) $res->last_three_digit);
+                    $threeClass = $trackService->classifyAgainstMany((string) $n->three_digit, $threeActuals, 3);
                 }
                 if (!empty($n->running_numbers) && is_array($n->running_numbers) && is_array($res->running_numbers)) {
-                    $runningHit = !empty(array_intersect($n->running_numbers, $res->running_numbers));
+                    $predRun = array_map(fn ($v) => trim((string) $v), $n->running_numbers);
+                    $actRun = array_map(fn ($v) => trim((string) $v), $res->running_numbers);
+                    $runningHit = !empty(array_intersect($predRun, $actRun));
                 }
             }
 
+            // เงื่อนไขสรุปผลงานแบบตรงไปตรงมา:
+            // - "เข้าตรง" เฉพาะ 2 ตัวเข้าตรง (บน/ล่าง) หรือ 3 ตัวเข้าตรง เท่านั้น!
+            // - เลขวิ่งแยกเป็นสถานะ "running" (เข้าเลขวิ่ง) ไม่เหมารวมเป็นเข้าตรง
             $overallStatus = 'pending';
             if ($res) {
-                if (($acc && $acc->has_direct_hit) || $twoClass === 'direct' || $threeClass === 'direct' || $runningHit) {
+                if ($twoClass === 'direct' || $threeClass === 'direct') {
                     $overallStatus = 'direct';
-                } elseif (($acc && $acc->has_reverse_hit) || $twoClass === 'reverse' || $threeClass === 'reverse') {
+                } elseif ($twoClass === 'reverse' || $threeClass === 'reverse') {
                     $overallStatus = 'reverse';
-                } elseif (($acc && $acc->has_near_hit) || $twoClass === 'near' || $threeClass === 'near') {
+                } elseif ($runningHit) {
+                    $overallStatus = 'running';
+                } elseif ($twoClass === 'near' || $threeClass === 'near') {
                     $overallStatus = 'near';
                 } else {
                     $overallStatus = 'miss';
@@ -205,6 +223,7 @@ class SourceProfileController extends Controller
             'evaluated_draws' => $evaluatedRows->count(),
             'direct_draws' => $evaluatedRows->where('overall_status', 'direct')->count(),
             'reverse_draws' => $evaluatedRows->where('overall_status', 'reverse')->count(),
+            'running_draws' => $evaluatedRows->where('overall_status', 'running')->count(),
             'near_draws' => $evaluatedRows->where('overall_status', 'near')->count(),
             'total_votes' => UserVote::where('source_id', $source->id)->count(),
             'current_draw_votes' => UserVote::where('source_id', $source->id)->where('draw_date', $currentDrawDate)->count(),

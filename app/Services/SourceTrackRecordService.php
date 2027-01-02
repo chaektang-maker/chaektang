@@ -31,37 +31,38 @@ class SourceTrackRecordService
             $hitNear = 0;
             $totalPredictions = 0;
 
-            // 2 ตัว
-            if (!empty($number->two_digit) && strlen($number->two_digit) >= 2) {
+            $firstPrizeDigits = preg_replace('/\D/', '', (string) ($result->first_prize ?? '')) ?? '';
+            $twoActuals = array_values(array_unique(array_filter([
+                $this->normalizeDigits((string) ($result->last_two_digit ?? '')),
+                strlen($firstPrizeDigits) >= 2 ? substr($firstPrizeDigits, -2) : '',
+            ], fn ($v) => strlen($v) === 2)));
+
+            $threeActuals = array_values(array_unique(array_filter([
+                $this->normalizeDigits((string) ($result->last_three_digit ?? '')),
+                strlen($firstPrizeDigits) >= 3 ? substr($firstPrizeDigits, -3) : '',
+            ], fn ($v) => strlen($v) === 3)));
+
+            // 2 ตัว (รองรับทั้งหลายเลขคั่นด้วย , หรือช่องว่าง และเทียบทั้ง 2 ตัวล่าง + 2 ตัวบน)
+            $twoPredictedList = $this->splitFixedNumbers((string) ($number->two_digit ?? ''), 2);
+            foreach ($twoPredictedList as $predTwo) {
                 $totalPredictions++;
-                $classification = $this->classifyTwoOrThree($number->two_digit, $result->last_two_digit);
+                $classification = $this->classifyAgainstMany($predTwo, $twoActuals);
                 if ($classification === 'direct') $hitDirect++;
                 elseif ($classification === 'reverse') $hitReverse++;
                 elseif ($classification === 'near') $hitNear++;
             }
 
-            // 3 ตัว
-            if (!empty($number->three_digit) && strlen($number->three_digit) >= 3) {
+            // 3 ตัว (รองรับทั้งหลายเลข และเทียบทั้ง 3 ตัวท้าย + 3 ตัวบน)
+            $threePredictedList = $this->splitFixedNumbers((string) ($number->three_digit ?? ''), 3);
+            foreach ($threePredictedList as $predThree) {
                 $totalPredictions++;
-                $classification = $this->classifyTwoOrThree($number->three_digit, $result->last_three_digit);
+                $classification = $this->classifyAgainstMany($predThree, $threeActuals);
                 if ($classification === 'direct') $hitDirect++;
                 elseif ($classification === 'reverse') $hitReverse++;
                 elseif ($classification === 'near') $hitNear++;
             }
 
-            // เลขวิ่ง: นับเป็น direct เท่านั้น (ไม่มีตัวกลับ/เฉียดที่นิยามชัด)
-            $runningActual = $result->running_numbers ?? [];
-            if (!empty($number->running_numbers) && is_array($number->running_numbers)) {
-                foreach ($number->running_numbers as $pred) {
-                    $p = (string) $pred;
-                    if ($p === '') continue;
-                    $totalPredictions++;
-                    if (in_array($p, $runningActual)) {
-                        $hitDirect++;
-                    }
-                }
-            }
-
+            // เลขวิ่ง: ไม่ปัดรวมเป็น "เข้าตรง (has_direct_hit)" ของ 2 ตัว / 3 ตัว เพื่อความโปร่งใส
             $hasDirect = $hitDirect > 0;
             $hasReverse = $hitReverse > 0;
             $hasNear = $hitNear > 0;
@@ -115,6 +116,57 @@ class SourceTrackRecordService
             return 'near';
         }
         return 'none';
+    }
+
+    /**
+     * แยกหลายตัวเลขที่คั่นด้วยช่องว่างหรือจุลภาค เช่น "12, 34" -> ["12", "34"]
+     */
+    public function splitFixedNumbers(string $raw, int $expectedLen): array
+    {
+        $raw = trim($raw);
+        if ($raw === '') {
+            return [];
+        }
+        $parts = preg_split('/[\s,\/|]+/', $raw) ?: [];
+        $result = [];
+        foreach ($parts as $p) {
+            $digits = $this->normalizeDigits($p);
+            if (strlen($digits) === $expectedLen) {
+                $result[$digits] = true;
+            }
+        }
+        return array_keys($result);
+    }
+
+    /**
+     * เทียบเลขทำนาย 1 ตัว (หรือหลายตัว) กับผลรางวัลหลายตัว (เช่น 2 ตัวล่าง + 2 ตัวบน)
+     * คืนค่าสถานะดีที่สุดตามลำดับ: direct > reverse > near > none
+     */
+    public function classifyAgainstMany(string $predictedRaw, array $actuals, ?int $expectedLen = null): string
+    {
+        $rank = ['none' => 0, 'near' => 1, 'reverse' => 2, 'direct' => 3];
+        $best = 'none';
+
+        $candidates = $expectedLen !== null
+            ? $this->splitFixedNumbers($predictedRaw, $expectedLen)
+            : [$this->normalizeDigits($predictedRaw)];
+
+        foreach ($candidates as $cand) {
+            if ($cand === '') {
+                continue;
+            }
+            foreach ($actuals as $actual) {
+                $c = $this->classifyTwoOrThree($cand, $actual);
+                if ($rank[$c] > $rank[$best]) {
+                    $best = $c;
+                }
+                if ($best === 'direct') {
+                    return 'direct';
+                }
+            }
+        }
+
+        return $best;
     }
 
     private function normalizeDigits(string $s): string
