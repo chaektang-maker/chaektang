@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
@@ -29,6 +29,80 @@ const singleLottoIdInput = ref('');
 const isScraping = ref(false);
 const statusAlert = ref({ message: '', type: '' });
 const showCrawlerTools = ref(false);
+
+// Checkbox selection สำหรับติ๊กเลือกงวดในตารางแล้วกดดึงรายละเอียดทีเดียว
+const selectedLottoIds = ref([]);
+
+const currentPageIds = computed(() =>
+    (props.lottoData?.data || []).map((s) => String(s.lotto_id))
+);
+
+const isAllSelectedOnPage = computed(() =>
+    currentPageIds.value.length > 0 &&
+    currentPageIds.value.every((id) => selectedLottoIds.value.includes(id))
+);
+
+const toggleSelectAllOnPage = () => {
+    if (isAllSelectedOnPage.value) {
+        selectedLottoIds.value = selectedLottoIds.value.filter(
+            (id) => !currentPageIds.value.includes(id)
+        );
+    } else {
+        const merged = new Set([...selectedLottoIds.value, ...currentPageIds.value]);
+        selectedLottoIds.value = Array.from(merged);
+    }
+};
+
+const toggleSelectOne = (lottoId) => {
+    const id = String(lottoId);
+    const idx = selectedLottoIds.value.indexOf(id);
+    if (idx > -1) {
+        selectedLottoIds.value.splice(idx, 1);
+    } else {
+        selectedLottoIds.value.push(id);
+    }
+};
+
+const runFetchSelectedLottoDetails = async () => {
+    if (selectedLottoIds.value.length === 0 || isScraping.value) return;
+
+    const ids = [...selectedLottoIds.value];
+    isScraping.value = true;
+    let successCount = 0;
+    let failCount = 0;
+    const errors = [];
+
+    for (let i = 0; i < ids.length; i++) {
+        const id = ids[i];
+        showAlert(`กำลังดึงรายละเอียดงวดที่ ${i + 1}/${ids.length} (Lotto ID: ${id}) ...`, 'info');
+        try {
+            const response = await axios.post(route('backoffice.lotto-details.fetch-single'), { lotto_id: id });
+            if (response.data?.success) {
+                successCount++;
+            } else {
+                failCount++;
+                errors.push(`${id}: ${response.data?.error || 'ดึงไม่สำเร็จ'}`);
+            }
+        } catch (error) {
+            failCount++;
+            errors.push(`${id}: ${error.response?.data?.error || error.message}`);
+        }
+    }
+
+    isScraping.value = false;
+    selectedLottoIds.value = [];
+
+    if (failCount === 0) {
+        showAlert(`ดึงรายละเอียดสำเร็จครบทั้ง ${successCount} งวด!`, 'success');
+    } else {
+        showAlert(
+            `ประมวลผล ${ids.length} งวด (สำเร็จ ${successCount}, ไม่สำเร็จ ${failCount}) — ${errors.slice(0, 2).join(' | ')}`,
+            successCount > 0 ? 'info' : 'error'
+        );
+    }
+
+    router.reload({ only: ['lottoData', 'stats'] });
+};
 
 const showAlert = (message, type = 'info') => {
     statusAlert.value = { message, type };
@@ -382,11 +456,49 @@ const syncAllAccuracy = () => {
                         </form>
                     </div>
 
+                    <!-- แถบปุ่มด่วนเมื่อมีการติ๊กเลือกงวดในตาราง -->
+                    <div
+                        v-if="selectedLottoIds.length > 0"
+                        class="px-6 py-3.5 bg-emerald-50 border-b border-emerald-200 flex flex-wrap items-center justify-between gap-3"
+                    >
+                        <div class="text-sm font-bold text-emerald-900">
+                            เลือกแล้ว <span class="text-emerald-700 font-black">{{ selectedLottoIds.length }}</span> งวด
+                            <span class="text-xs font-normal text-emerald-700 ml-1">({{ selectedLottoIds.slice(0, 5).join(', ') }}{{ selectedLottoIds.length > 5 ? '...' : '' }})</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button
+                                type="button"
+                                :disabled="isScraping"
+                                @click="runFetchSelectedLottoDetails"
+                                class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs sm:text-sm font-extrabold shadow-xs transition cursor-pointer"
+                            >
+                                {{ isScraping ? '⏳ กำลังดึงรายละเอียด...' : `⚡ ดึงรายละเอียดรางวัลที่เลือก (${selectedLottoIds.length} งวด)` }}
+                            </button>
+                            <button
+                                type="button"
+                                :disabled="isScraping"
+                                @click="selectedLottoIds = []"
+                                class="px-3 py-2 rounded-lg bg-white hover:bg-gray-100 text-gray-700 border border-gray-300 text-xs font-bold cursor-pointer"
+                            >
+                                ยกเลิกที่เลือก
+                            </button>
+                        </div>
+                    </div>
+
                     <!-- Table Data -->
                     <div class="overflow-x-auto">
                         <table class="min-w-full divide-y divide-gray-200">
                             <thead class="bg-gray-50">
                                 <tr>
+                                    <th class="px-4 py-3 text-center w-12">
+                                        <input
+                                            type="checkbox"
+                                            :checked="isAllSelectedOnPage"
+                                            @change="toggleSelectAllOnPage"
+                                            class="rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                                            title="เลือกทั้งหมดในหน้านี้"
+                                        />
+                                    </th>
                                     <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Lotto ID</th>
                                     <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">วันออกรางวัล</th>
                                     <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">ข้อความวันที่</th>
@@ -396,7 +508,20 @@ const syncAllAccuracy = () => {
                                 </tr>
                             </thead>
                             <tbody class="bg-white divide-y divide-gray-200">
-                                <tr v-for="s in lottoData?.data" :key="s.lotto_id" class="hover:bg-gray-50 transition duration-150">
+                                <tr
+                                    v-for="s in lottoData?.data"
+                                    :key="s.lotto_id"
+                                    :class="selectedLottoIds.includes(String(s.lotto_id)) ? 'bg-emerald-50/60' : 'hover:bg-gray-50'"
+                                    class="transition duration-150"
+                                >
+                                    <td class="px-4 py-4 text-center">
+                                        <input
+                                            type="checkbox"
+                                            :checked="selectedLottoIds.includes(String(s.lotto_id))"
+                                            @change="toggleSelectOne(s.lotto_id)"
+                                            class="rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                                        />
+                                    </td>
                                     <td class="px-6 py-4 whitespace-nowrap font-medium text-gray-900">{{ s.lotto_id }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                                         {{ s.draw_date ? new Date(s.draw_date).toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' }) : '-' }}
@@ -422,13 +547,13 @@ const syncAllAccuracy = () => {
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
                                         <button
-                                            v-if="!s.is_fetched"
                                             type="button"
                                             :disabled="isScraping"
-                                            class="px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-bold border border-emerald-200"
+                                            :class="s.is_fetched ? 'bg-gray-50 text-gray-700 hover:bg-gray-100 border-gray-200' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border-emerald-200'"
+                                            class="px-2.5 py-1 rounded-md text-xs font-bold border cursor-pointer disabled:opacity-50"
                                             @click="runFetchSingleLottoDetail(s.lotto_id)"
                                         >
-                                            🔄 ดึง API
+                                            {{ s.is_fetched ? '🔄 ดึงซ้ำ' : '🔄 ดึง API' }}
                                         </button>
                                         <button
                                             type="button"
@@ -442,7 +567,7 @@ const syncAllAccuracy = () => {
                                     </td>
                                 </tr>
                                 <tr v-if="!lottoData?.data?.length">
-                                    <td class="px-6 py-10 text-center text-sm text-gray-500" colspan="6">ไม่พบค้างข้อมูลในระบบ</td>
+                                    <td class="px-6 py-10 text-center text-sm text-gray-500" colspan="7">ไม่พบค้างข้อมูลในระบบ</td>
                                 </tr>
                             </tbody>
                         </table>
